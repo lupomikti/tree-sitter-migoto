@@ -1776,19 +1776,31 @@
       "required": false,
       "types": [
         {
-          "type": "named_variable",
+          "type": "buffer_variable",
           "named": true
         },
         {
-          "type": "numeric_constant",
+          "type": "custom_resource",
           "named": true
         },
         {
-          "type": "pooled_variable",
+          "type": "operational_expression",
           "named": true
         },
         {
-          "type": "runtime_parameter",
+          "type": "property_access_expression",
+          "named": true
+        },
+        {
+          "type": "resource_identifier",
+          "named": true
+        },
+        {
+          "type": "resource_pool",
+          "named": true
+        },
+        {
+          "type": "shader_variable",
           "named": true
         }
       ]
@@ -3606,6 +3618,28 @@
           {
             "type": "static_operational_expression",
             "named": true
+          }
+        ]
+      },
+      "operator": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "!",
+            "named": false
+          },
+          {
+            "type": "+",
+            "named": false
+          },
+          {
+            "type": "-",
+            "named": false
+          },
+          {
+            "type": "~",
+            "named": false
           }
         ]
       }

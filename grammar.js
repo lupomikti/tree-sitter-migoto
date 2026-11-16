@@ -744,6 +744,7 @@ export default grammar({
     assignment_statement: $ => seq(
       optional($.execution_modifier),
       choice(
+        // Normal assignment to a variable
         seq(
           field('name', choice(
             $.ini_parameter,
@@ -753,12 +754,14 @@ export default grammar({
           field('expression', $._operational_expression),
           $._newline,
         ),
+        // Resource Assignment
         seq(
           field('name', choice($._limited_resource_operand, $._resource_pool_base)),
           '=',
           field('expression', $.resource_usage_expression),
           $._newline,
         ),
+        // Property Method Assignment
         seq(
           prec.left(PREC.SUFFIX, seq(
             $._limited_resource_operand,
@@ -770,6 +773,7 @@ export default grammar({
           field('value', choice($.resource_format, $.integer)),
           $._newline,
         ),
+        // CommandList proxy assignment
         seq(
           field('name', $.callable_commandlist),
           '=',
@@ -1169,7 +1173,7 @@ export default grammar({
 
     static_unary_expression: $ => prec.left(
       PREC.UNARY,
-      seq(choice('-', '+', '!', '~'), field('operand', $.static_operational_expression)),
+      seq(field('operator', choice('-', '+', '!', '~')), field('operand', $.static_operational_expression)),
     ),
 
     static_list_expression: $ => list_seq($._static_value, ','),
@@ -1263,7 +1267,7 @@ export default grammar({
 
     _index_suffix: $ => seq(
       '[',
-      choice($.numeric_constant, $._scalar_variable, $.runtime_parameter, '*'),
+      choice($._operational_expression, '*'),
       ']',
     ),
 
