@@ -31,3 +31,5 @@
 (custom_resource) @reference.class
 
 (resource_pool) @reference.class
+
+(resource_filter) @reference.class

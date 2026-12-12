@@ -125,12 +125,14 @@
 (global_declaration
   [
     "global"
+    "locked"
     "persist"
   ] @append_space @lower_case)
 
 (global_initialisation
   [
     "global"
+    "locked"
     "persist"
   ] @append_space @lower_case)
 
@@ -141,6 +143,8 @@
   "local" @append_space @lower_case)
 
 (execution_modifier) @append_space
+
+(proxy_modifier) @append_space
 
 ; indents
 "if" @lower_case @append_indent_start @append_space

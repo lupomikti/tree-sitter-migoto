@@ -110,6 +110,14 @@
     (section_identifier) @attribute
   ])
 
+(resource_filter
+  [
+    (resource_prefix) @label
+    "\\" @punctuation.delimiter
+    (namespace) @namespace
+    (section_identifier) @attribute
+  ])
+
 (preset_section_identifier
   [
     (preset_prefix)? @label
