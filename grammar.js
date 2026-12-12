@@ -183,22 +183,23 @@ export default grammar({
     $._customshader_callable_prefix,
     $._customresource_header_prefix,
     $._resourcepool_header_prefix,
+    $._resourcefilter_header_prefix,
+    $._custom_resource_identifier, // also used for Pools and Filters
     $._namespace_resolution_start,
     $._namespace_resolution_content,
     $._namespace_resolution_end,
     $._suffixed_key_header,
     $._suffixed_preset_header,
-    $._suffixed_resource_header, // also used for Pools
+    $._suffixed_resource_header, // also used for Pools and Filters
     $._suffixed_include_header,
     $._suffixed_commandlist_header,
     $._regex_commandlist_header,
     $._regex_declarations_header,
     $._regex_pattern_header,
     $._regex_replace_header,
-    $._newline,
     $._antiwhitespace,
+    $._newline,
     $.doc_comment_content,
-    $._custom_resource_identifier,
     $.error_sentinel,
   ],
 
@@ -533,15 +534,18 @@ export default grammar({
           /(Logging|System|Device|Stereo|Rendering|Hunting|Profile|ConvergenceMap|Loader|Input)/i,
           $.header_identifier,
         ),
-        choice(
-          seq(
-            alias(choice($._customresource_header_prefix, $._resourcepool_header_prefix), $.header_prefix),
-            alias($._suffixed_resource_header, $.header_identifier),
+        // (?:Resource|Pool|Filter).+
+        seq(
+          alias(
+            choice($._customresource_header_prefix, $._resourcepool_header_prefix, $._resourcefilter_header_prefix),
+            $.header_prefix,
           ),
-          seq(
-            alias($._include_header_prefix, $.header_prefix),
-            alias($._suffixed_include_header, $.header_identifier),
-          ),
+          alias($._suffixed_resource_header, $.header_identifier),
+        ),
+        // Include.*
+        seq(
+          alias($._include_header_prefix, $.header_prefix),
+          alias($._suffixed_include_header, $.header_identifier),
         ),
       ),
       optional(']'),
@@ -565,7 +569,7 @@ export default grammar({
       ),
       // the hash key needs to take free_text, which would normally conflict with fixed_value here
       seq(
-        field('key', alias(/hash/i, $.setting_statement_key)),
+        field('key', alias(/(?:match_d?)?hash/i, $.setting_statement_key)),
         '=',
         field('value', alias($._hash_value, $.setting_statement_value)),
         $._newline,
@@ -602,7 +606,7 @@ export default grammar({
       ),
     ),
 
-    // $._hash_vale and $._frame_analysis_option_list
+    // $._hash_value and $._frame_analysis_option_list
     // These exist only to keep the two special cases in line with how $.setting_statement_value is parsed for non-special situations
     // Basically, I need (setting_statement_value (_)) and not just (setting_statement_value)
     _hash_value: $ => $.free_text,
@@ -638,7 +642,10 @@ export default grammar({
     commandlist_section_header: $ => seq(
       '[',
       choice(
-        alias(/(Present|Clear(?:RenderTarget|DepthStencil)View|ClearUnorderedAccessView(?:Uint|Float))/i, $.header_identifier),
+        alias(
+          /(Present|Clear(?:RenderTarget|DepthStencil)View|ClearUnorderedAccessView(?:Uint|Float))/i,
+          $.header_identifier,
+        ),
         seq(
           alias($._commandlist_header_prefix, $.header_prefix),
           alias($._suffixed_commandlist_header, $.header_identifier),
@@ -756,7 +763,7 @@ export default grammar({
         ),
         // Resource Assignment
         seq(
-          field('name', choice($._limited_resource_operand, $._resource_pool_base)),
+          field('name', choice($._limited_resource_operand, $.resource_pool)),
           '=',
           field('expression', $.resource_usage_expression),
           $._newline,
@@ -773,20 +780,23 @@ export default grammar({
           field('value', choice($.resource_format, $.integer)),
           $._newline,
         ),
-        // CommandList proxy assignment
+        // CommandList or Filter proxy assignment
         seq(
-          field('name', $.callable_commandlist),
+          field('name', choice($.callable_commandlist, $.resource_filter)),
           '=',
           field('source', choice(
             $.null,
-            seq(optional(alias(/ref(?:erence)?/i, $.proxy_modifier)), $.callable_commandlist),
+            seq(
+              optional(alias(/ref(?:erence)?/i, $.proxy_modifier)),
+              choice($.callable_commandlist, $.resource_filter),
+            ),
           )),
         ),
       ),
     ),
 
     // adapted from tree-sitter-lua
-    _block: ($) => repeat1(choice(
+    _block: $ => repeat1(choice(
       $.setting_statement,
       $.primary_statement,
     )),
@@ -853,7 +863,7 @@ export default grammar({
       optional($.execution_modifier),
       alias(/run/i, $.instruction),
       '=',
-      $._callable_section,
+      choice($._callable_section, /(?:Snapshot|Restore)InitialTextures/i),
       $._newline,
     ),
 
@@ -1054,7 +1064,7 @@ export default grammar({
       repeat($.resource_modifier),
       choice(
         $._resource_operand,
-        $._resource_pool_base,
+        $.resource_pool,
         alias($._resource_property_method_call, $.property_access_expression),
       ),
       repeat($.resource_modifier),
@@ -1067,14 +1077,14 @@ export default grammar({
       $._language_variable,
       $.resource_identifier,
       $.custom_resource,
-      $.resource_pool,
+      $.indexed_pool,
     ),
 
     _limited_resource_operand: $ => choice(
       $._limited_language_variable,
       $.resource_identifier,
       $.custom_resource,
-      $.resource_pool,
+      $.indexed_pool,
     ),
 
     builtin_function: $ => prec.left(PREC.SUFFIX, seq(
@@ -1085,7 +1095,7 @@ export default grammar({
     )),
 
     property_access_expression: $ => prec.left(PREC.SUFFIX, seq(
-      choice($._resource_operand, $._resource_pool_base),
+      choice($._resource_operand, $.resource_pool),
       field('operator', '->'),
       alias($.fixed_value, $.resource_property),
       // technically xxmi only allows a subset of operands as arguments
@@ -1095,7 +1105,7 @@ export default grammar({
 
     // differs from the above in that that arguments are required
     _resource_property_method_call: $ => prec.left(PREC.SUFFIX, seq(
-      choice($._resource_operand, $._resource_pool_base),
+      choice($._resource_operand, $.resource_pool),
       field('operator', '->'),
       alias($.fixed_value, $.resource_property),
       // technically xxmi only allows a subset of operands as arguments
@@ -1210,8 +1220,8 @@ export default grammar({
       PREC.UNARY,
       choice(
         seq(field('operator', choice('-', '+', '!', '~')), field('operand', $._operational_expression)),
-        seq(field('operator', '@'), field('operand', choice($._resource_operand, alias($._resource_pool_base, $.resource_pool)))),
-        seq(field('operator', '#'), field('operand', choice($.resource_pool, alias($._resource_pool_base, $.resource_pool)))),
+        seq(field('operator', '@'), field('operand', choice($._resource_operand, $.resource_pool))),
+        seq(field('operator', '#'), field('operand', choice($.indexed_pool, $.resource_pool))),
       ),
     ),
 
@@ -1236,9 +1246,12 @@ export default grammar({
     ),
 
     _limited_language_variable: $ => choice(
+      alias($._indexed_slot, $.shader_variable),
       alias(/(?:[vhdgpc]s-cb\d\d?|vb\d|ib|(?:[rf]_)?bb)/i, $.buffer_variable),
       alias(/(?:[pc]s-u\d|s?o\d|od|[vhdgpc]s(?:-t\d\d?\d?))/i, $.shader_variable),
     ),
+
+    _indexed_slot: $ => seq(/([pc]s-u|[vhdgpc]s-(?:t|cb))/i, $.index_expression),
 
     resource_identifier: $ => choice(
       token(/(?:this|(?:ini|stereo)params|cursor_(?:mask|color))/i),
@@ -1250,13 +1263,18 @@ export default grammar({
       $._useable_resource_identifier,
     ),
 
-    resource_pool: $ => prec.left(PREC.SUFFIX, seq(
-      $._resource_pool_base,
-      alias($._index_suffix, $.index_expression),
+    indexed_pool: $ => prec.left(PREC.SUFFIX, seq(
+      $.resource_pool,
+      $.index_expression,
     )),
 
-    _resource_pool_base: $ => seq(
+    resource_pool: $ => seq(
       alias($._resourcepool_header_prefix, $.resource_prefix),
+      $._useable_resource_identifier,
+    ),
+
+    resource_filter: $ => seq(
+      alias($._resourcefilter_header_prefix, $.resource_prefix),
       $._useable_resource_identifier,
     ),
 
@@ -1265,15 +1283,19 @@ export default grammar({
       alias($._custom_resource_identifier, $.section_identifier),
     ),
 
-    _index_suffix: $ => seq(
+    index_expression: $ => seq(
       '[',
-      choice($._operational_expression, '*'),
+      choice(
+        '*',
+        $.resource_filter,
+        seq($._operational_expression, optional(seq(':', $._operational_expression))),
+      ),
       ']',
     ),
 
     named_variable: $ => seq(
       '$',
-      $._antiwhitespace, // XXX: Consider getting rid of this and folding functionality into following external rule
+      $._antiwhitespace,
       $._pooled_variable_guard,
       optional($._namespace_resolution),
       alias(/[a-z_]\w+|[a-z]/i, $.variable_identifier),
@@ -1281,9 +1303,9 @@ export default grammar({
 
     pooled_variable: $ => seq(
       '$',
-      $._antiwhitespace, // XXX: Consider getting rid of this and folding functionality into following external rule
+      $._antiwhitespace,
       $._pooled_variable_start,
-      $.resource_pool,
+      $.indexed_pool,
     ),
 
     // Oh the BS I have to do to deal with tree-sitter's regex restrictions
@@ -1343,7 +1365,7 @@ export default grammar({
       alias($.static_runtime_parameter, $.runtime_parameter),
       alias(/[+-]?(inf|NaN)/i, $.language_constant),
       $.numeric_constant,
-      $.named_variable,
+      $._scalar_variable,
     ),
 
     _limited_static_value: $ => choice(
@@ -1353,8 +1375,8 @@ export default grammar({
     ),
 
     numeric_constant: _ => choice(
-      token(/[+-]?\d+(\.\d+(e[-+]\d+)?)?/i),
-      token(/[+-]?\.\d+/i), // apparently 3dmigoto allows floats of the form -.56 and the like
+      token(/[-+]?\d+(?:\.\d*)?(?:e[-+]?\d+)?/i),
+      token(/[-+]?\.\d+(?:e[-+]?\d+)?/i),
     ),
 
     integer: _ => token(/\d+/i),

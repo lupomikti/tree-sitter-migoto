@@ -23,12 +23,14 @@ typedef enum {
     CUSTOMSHADER_CALLABLE_PREFIX,
     CUSTOMRESOURCE_HEADER_PREFIX,
     RESOURCEPOOL_HEADER_PREFIX,
+    RESOURCEFILTER_HEADER_PREFIX,
+    CUSTOM_RESOURCE_IDENTIFIER,
     NAMESPACE_RESOLUTION_START,
     NAMESPACE_RESOLUTION_CONTENT,
     NAMESPACE_RESOLUTION_END,
     SUFFIXED_KEY_HEADER,
     SUFFIXED_PRESET_HEADER,
-    // (?:Resource|Pool)[^\]]+
+    // (?:Resource|Pool|Filter)[^\]]+
     SUFFIXED_RESOURCE_HEADER,
     // Include[^\]]*
     SUFFIXED_INCLUDE_HEADER,
@@ -38,10 +40,9 @@ typedef enum {
     REGEX_DECLARATIONS_HEADER,
     REGEX_PATTERN_HEADER,
     REGEX_REPLACE_HEADER,
-    NEWLINE,
     ANTIWHITESPACE,
+    NEWLINE,
     DOC_COMMENT_CONTENT,
-    CUSTOM_RESOURCE_IDENTIFIER,
     ERROR_SENTINEL,
 } TokenType;
 
@@ -289,6 +290,8 @@ static inline bool scan_namespace_res_content(TSLexer *lexer) {
         case '>':
         case '%':
         case '!':
+        case '^':
+        case '~':
         case '\n':
             lexer->result_symbol = NAMESPACE_RESOLUTION_CONTENT;
             consume(lexer);
@@ -340,7 +343,7 @@ static inline bool scan_maybe_section_header(Scanner *scanner, TSLexer *lexer, c
     // otherwise we can start searching
     // would love to just use strchr here, but wasm with wasi-sdk doesn't have support for it
     if (!iswalpha(lexer->lookahead) ||
-        memchr("stcbplrhki", towlower(lexer->lookahead), 11) == NULL)
+        memchr("stcbplrhkif", towlower(lexer->lookahead), 12) == NULL)
     {
         return false;
     }
@@ -545,6 +548,11 @@ callable:
             search_lengths[0] = 7; // Include
             search_lengths[1] = 5; // Input
         }
+        break;
+    case 'f':
+        if (is_prefix_search) lexer->result_symbol = RESOURCEFILTER_HEADER_PREFIX;
+        target_term = "filter";
+        search_lengths[0] = 6;
         break;
     default:
         return false;
@@ -878,7 +886,7 @@ static inline bool scan_suffixed_section_header(TSLexer *lexer, TokenType curren
 }
 
 static inline bool scan_custom_resource_identifier(TSLexer *lexer) {
-    // fprintf(stderr, "[Lykare]: checking for a custom resource or pool identifier\n");
+    // fprintf(stderr, "[Lykare]: checking for a custom resource, pool, or filter identifier\n");
     lexer->result_symbol = CUSTOM_RESOURCE_IDENTIFIER;
 
     char lookahead;
@@ -897,47 +905,36 @@ static inline bool scan_custom_resource_identifier(TSLexer *lexer) {
             is_start = false;
         }
 
-        // The following intentionally deviates from 3dm allowances
-        // by disallowing some characters in a resource name which 3dm allows
-        // 3dm may use whitespace for disambiguation, but I don't agree with
-        // mixing whitespace significance in some places but not in others
-        switch (lookahead) {
-        case '[':
-        case '$':
-        case '=':
-        case '+':
-        case '*':
-        case '/':
-        case '&':
-        case '|':
-        case '^':
-        case '(':
-        case ')':
-        case ',':
-            is_terminal_ahead = true;
-            break;
-        case '!':
-            mark_end(lexer);
-            consume(lexer); // consume '!'
-            if (lexer->lookahead == '=') {
-                is_terminal_ahead = true;
-                is_special_terminal = true;
-                break;
-            }
-            else {
-                continue;
-            }
-        case '-':
+        if (lookahead == '-') {
             mark_end(lexer);
             consume(lexer); // consume '-'
             if (lexer->lookahead == '>') {
                 is_terminal_ahead = true;
                 is_special_terminal = true;
-                break;
             }
-            else {
-                continue;
-            }
+            continue;
+        }
+
+        switch (lookahead) {
+        case '[':
+        case ']':
+        case '(':
+        case ')':
+        case '<':
+        case '>':
+        case '=':
+        case '&':
+        case '|':
+        case '!':
+        case '+':
+        case '/':
+        case '*':
+        case '%':
+        case '~':
+        case '^':
+        case ',':
+            is_terminal_ahead = true;
+            break;
         default:
             consume(lexer);
             break;
@@ -1192,7 +1189,8 @@ bool tree_sitter_migoto_external_scanner_scan(void *payload, TSLexer *lexer, con
         valid_symbols[KEY_HEADER_PREFIX] || valid_symbols[PRESET_HEADER_PREFIX] ||
         valid_symbols[INCLUDE_HEADER_PREFIX] || valid_symbols[COMMANDLIST_HEADER_PREFIX] ||
         valid_symbols[COMMANDLIST_CALLABLE_PREFIX] || valid_symbols[CUSTOMSHADER_CALLABLE_PREFIX] ||
-        valid_symbols[CUSTOMRESOURCE_HEADER_PREFIX] || valid_symbols[RESOURCEPOOL_HEADER_PREFIX]
+        valid_symbols[CUSTOMRESOURCE_HEADER_PREFIX] || valid_symbols[RESOURCEPOOL_HEADER_PREFIX] ||
+        valid_symbols[RESOURCEFILTER_HEADER_PREFIX]
     );
 
     if (is_prefix_search) {

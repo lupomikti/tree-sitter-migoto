@@ -252,6 +252,10 @@
         "named": true
       },
       {
+        "type": "pooled_variable",
+        "named": true
+      },
+      {
         "type": "runtime_parameter",
         "named": true
       },
@@ -309,6 +313,10 @@
           "named": true
         },
         {
+          "type": "indexed_pool",
+          "named": true
+        },
+        {
           "type": "operational_expression",
           "named": true
         },
@@ -318,10 +326,6 @@
         },
         {
           "type": "resource_identifier",
-          "named": true
-        },
-        {
-          "type": "resource_pool",
           "named": true
         },
         {
@@ -362,6 +366,10 @@
             "named": true
           },
           {
+            "type": "indexed_pool",
+            "named": true
+          },
+          {
             "type": "operational_expression",
             "named": true
           },
@@ -371,10 +379,6 @@
           },
           {
             "type": "resource_identifier",
-            "named": true
-          },
-          {
-            "type": "resource_pool",
             "named": true
           },
           {
@@ -388,13 +392,9 @@
         ]
       },
       "name": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
-          {
-            "type": "\\",
-            "named": false
-          },
           {
             "type": "buffer_variable",
             "named": true
@@ -408,6 +408,10 @@
             "named": true
           },
           {
+            "type": "indexed_pool",
+            "named": true
+          },
+          {
             "type": "ini_parameter",
             "named": true
           },
@@ -416,11 +420,11 @@
             "named": true
           },
           {
-            "type": "namespace",
+            "type": "pooled_variable",
             "named": true
           },
           {
-            "type": "pooled_variable",
+            "type": "resource_filter",
             "named": true
           },
           {
@@ -429,14 +433,6 @@
           },
           {
             "type": "resource_pool",
-            "named": true
-          },
-          {
-            "type": "resource_prefix",
-            "named": true
-          },
-          {
-            "type": "section_identifier",
             "named": true
           },
           {
@@ -469,6 +465,10 @@
           },
           {
             "type": "proxy_modifier",
+            "named": true
+          },
+          {
+            "type": "resource_filter",
             "named": true
           }
         ]
@@ -505,11 +505,11 @@
           "named": true
         },
         {
-          "type": "resource_identifier",
+          "type": "indexed_pool",
           "named": true
         },
         {
-          "type": "resource_pool",
+          "type": "resource_identifier",
           "named": true
         },
         {
@@ -540,6 +540,10 @@
             "named": true
           },
           {
+            "type": "indexed_pool",
+            "named": true
+          },
+          {
             "type": "operational_expression",
             "named": true
           },
@@ -549,10 +553,6 @@
           },
           {
             "type": "resource_identifier",
-            "named": true
-          },
-          {
-            "type": "resource_pool",
             "named": true
           },
           {
@@ -668,6 +668,10 @@
             "named": true
           },
           {
+            "type": "indexed_pool",
+            "named": true
+          },
+          {
             "type": "operational_expression",
             "named": true
           },
@@ -677,10 +681,6 @@
           },
           {
             "type": "resource_identifier",
-            "named": true
-          },
-          {
-            "type": "resource_pool",
             "named": true
           },
           {
@@ -829,15 +829,15 @@
           "named": true
         },
         {
+          "type": "indexed_pool",
+          "named": true
+        },
+        {
           "type": "instruction",
           "named": true
         },
         {
           "type": "resource_identifier",
-          "named": true
-        },
-        {
-          "type": "resource_pool",
           "named": true
         },
         {
@@ -887,6 +887,10 @@
           "named": true
         },
         {
+          "type": "indexed_pool",
+          "named": true
+        },
+        {
           "type": "instruction",
           "named": true
         },
@@ -903,11 +907,11 @@
           "named": true
         },
         {
-          "type": "resource_identifier",
+          "type": "pooled_variable",
           "named": true
         },
         {
-          "type": "resource_pool",
+          "type": "resource_identifier",
           "named": true
         },
         {
@@ -1251,6 +1255,10 @@
           "named": true
         },
         {
+          "type": "indexed_pool",
+          "named": true
+        },
+        {
           "type": "instruction",
           "named": true
         },
@@ -1264,10 +1272,6 @@
         },
         {
           "type": "resource_identifier",
-          "named": true
-        },
-        {
-          "type": "resource_pool",
           "named": true
         },
         {
@@ -1328,6 +1332,10 @@
           "named": true
         },
         {
+          "type": "indexed_pool",
+          "named": true
+        },
+        {
           "type": "instruction",
           "named": true
         },
@@ -1341,10 +1349,6 @@
         },
         {
           "type": "resource_identifier",
-          "named": true
-        },
-        {
-          "type": "resource_pool",
           "named": true
         },
         {
@@ -1398,6 +1402,10 @@
           "named": true
         },
         {
+          "type": "indexed_pool",
+          "named": true
+        },
+        {
           "type": "instruction",
           "named": true
         },
@@ -1411,10 +1419,6 @@
         },
         {
           "type": "resource_identifier",
-          "named": true
-        },
-        {
-          "type": "resource_pool",
           "named": true
         },
         {
@@ -1449,15 +1453,15 @@
           "named": true
         },
         {
+          "type": "indexed_pool",
+          "named": true
+        },
+        {
           "type": "instruction",
           "named": true
         },
         {
           "type": "resource_identifier",
-          "named": true
-        },
-        {
-          "type": "resource_pool",
           "named": true
         },
         {
@@ -1492,11 +1496,11 @@
           "named": true
         },
         {
-          "type": "resource_identifier",
+          "type": "indexed_pool",
           "named": true
         },
         {
-          "type": "resource_pool",
+          "type": "resource_identifier",
           "named": true
         },
         {
@@ -1543,6 +1547,10 @@
             "named": true
           },
           {
+            "type": "indexed_pool",
+            "named": true
+          },
+          {
             "type": "operational_expression",
             "named": true
           },
@@ -1552,10 +1560,6 @@
           },
           {
             "type": "resource_identifier",
-            "named": true
-          },
-          {
-            "type": "resource_pool",
             "named": true
           },
           {
@@ -1734,6 +1738,10 @@
             "named": true
           },
           {
+            "type": "indexed_pool",
+            "named": true
+          },
+          {
             "type": "operational_expression",
             "named": true
           },
@@ -1743,10 +1751,6 @@
           },
           {
             "type": "resource_identifier",
-            "named": true
-          },
-          {
-            "type": "resource_pool",
             "named": true
           },
           {
@@ -1772,7 +1776,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
         {
@@ -1784,6 +1788,10 @@
           "named": true
         },
         {
+          "type": "indexed_pool",
+          "named": true
+        },
+        {
           "type": "operational_expression",
           "named": true
         },
@@ -1792,15 +1800,34 @@
           "named": true
         },
         {
+          "type": "resource_filter",
+          "named": true
+        },
+        {
           "type": "resource_identifier",
           "named": true
         },
         {
-          "type": "resource_pool",
+          "type": "shader_variable",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "indexed_pool",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "index_expression",
           "named": true
         },
         {
-          "type": "shader_variable",
+          "type": "resource_pool",
           "named": true
         }
       ]
@@ -1892,6 +1919,10 @@
           "named": true
         },
         {
+          "type": "indexed_pool",
+          "named": true
+        },
+        {
           "type": "operational_expression",
           "named": true
         },
@@ -1901,10 +1932,6 @@
         },
         {
           "type": "resource_identifier",
-          "named": true
-        },
-        {
-          "type": "resource_pool",
           "named": true
         },
         {
@@ -2041,6 +2068,10 @@
           "named": true
         },
         {
+          "type": "pooled_variable",
+          "named": true
+        },
+        {
           "type": "runtime_parameter",
           "named": true
         }
@@ -2134,6 +2165,10 @@
             "named": true
           },
           {
+            "type": "indexed_pool",
+            "named": true
+          },
+          {
             "type": "operational_expression",
             "named": true
           },
@@ -2143,10 +2178,6 @@
           },
           {
             "type": "resource_identifier",
-            "named": true
-          },
-          {
-            "type": "resource_pool",
             "named": true
           },
           {
@@ -2247,6 +2278,10 @@
           "named": true
         },
         {
+          "type": "indexed_pool",
+          "named": true
+        },
+        {
           "type": "operational_expression",
           "named": true
         },
@@ -2256,10 +2291,6 @@
         },
         {
           "type": "resource_identifier",
-          "named": true
-        },
-        {
-          "type": "resource_pool",
           "named": true
         },
         {
@@ -2278,7 +2309,7 @@
       "required": true,
       "types": [
         {
-          "type": "resource_pool",
+          "type": "indexed_pool",
           "named": true
         }
       ]
@@ -2324,6 +2355,10 @@
             "named": true
           },
           {
+            "type": "pooled_variable",
+            "named": true
+          },
+          {
             "type": "runtime_parameter",
             "named": true
           }
@@ -2366,6 +2401,10 @@
           "named": true
         },
         {
+          "type": "indexed_pool",
+          "named": true
+        },
+        {
           "type": "operational_expression",
           "named": true
         },
@@ -2375,10 +2414,6 @@
         },
         {
           "type": "resource_identifier",
-          "named": true
-        },
-        {
-          "type": "resource_pool",
           "named": true
         },
         {
@@ -2561,6 +2596,10 @@
           "named": true
         },
         {
+          "type": "pooled_variable",
+          "named": true
+        },
+        {
           "type": "runtime_parameter",
           "named": true
         }
@@ -2631,7 +2670,7 @@
           "named": true
         },
         {
-          "type": "namespace",
+          "type": "indexed_pool",
           "named": true
         },
         {
@@ -2643,15 +2682,7 @@
           "named": true
         },
         {
-          "type": "resource_prefix",
-          "named": true
-        },
-        {
           "type": "resource_property",
-          "named": true
-        },
-        {
-          "type": "section_identifier",
           "named": true
         },
         {
@@ -2763,15 +2794,15 @@
           "named": true
         },
         {
+          "type": "indexed_pool",
+          "named": true
+        },
+        {
           "type": "instruction",
           "named": true
         },
         {
           "type": "resource_identifier",
-          "named": true
-        },
-        {
-          "type": "resource_pool",
           "named": true
         },
         {
@@ -2799,6 +2830,29 @@
         },
         {
           "type": "resource_format",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "resource_filter",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "namespace",
+          "named": true
+        },
+        {
+          "type": "resource_prefix",
+          "named": true
+        },
+        {
+          "type": "section_identifier",
           "named": true
         }
       ]
@@ -2836,11 +2890,11 @@
           "named": true
         },
         {
-          "type": "resource_identifier",
+          "type": "indexed_pool",
           "named": true
         },
         {
-          "type": "resource_pool",
+          "type": "resource_identifier",
           "named": true
         },
         {
@@ -2862,10 +2916,6 @@
       "multiple": true,
       "required": true,
       "types": [
-        {
-          "type": "index_expression",
-          "named": true
-        },
         {
           "type": "namespace",
           "named": true
@@ -2898,7 +2948,7 @@
           "named": true
         },
         {
-          "type": "namespace",
+          "type": "indexed_pool",
           "named": true
         },
         {
@@ -2915,14 +2965,6 @@
         },
         {
           "type": "resource_pool",
-          "named": true
-        },
-        {
-          "type": "resource_prefix",
-          "named": true
-        },
-        {
-          "type": "section_identifier",
           "named": true
         },
         {
@@ -3416,6 +3458,21 @@
     "fields": {}
   },
   {
+    "type": "shader_variable",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "index_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "special_instruction",
     "named": true,
     "fields": {
@@ -3586,6 +3643,10 @@
           "named": true
         },
         {
+          "type": "pooled_variable",
+          "named": true
+        },
+        {
           "type": "runtime_parameter",
           "named": true
         }
@@ -3674,6 +3735,10 @@
           "named": true
         },
         {
+          "type": "pooled_variable",
+          "named": true
+        },
+        {
           "type": "runtime_parameter",
           "named": true
         }
@@ -3701,6 +3766,10 @@
           "named": true
         },
         {
+          "type": "indexed_pool",
+          "named": true
+        },
+        {
           "type": "instruction",
           "named": true
         },
@@ -3722,10 +3791,6 @@
         },
         {
           "type": "resource_identifier",
-          "named": true
-        },
-        {
-          "type": "resource_pool",
           "named": true
         },
         {
@@ -3754,6 +3819,10 @@
           },
           {
             "type": "custom_resource",
+            "named": true
+          },
+          {
+            "type": "indexed_pool",
             "named": true
           },
           {
@@ -4224,10 +4293,6 @@
   },
   {
     "type": "shader_regex_key",
-    "named": true
-  },
-  {
-    "type": "shader_variable",
     "named": true
   },
   {
