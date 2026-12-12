@@ -2,6 +2,7 @@
 #include "tree_sitter/alloc.h"
 #include "tree_sitter/array.h"
 
+#include <stdbool.h>
 #include <wctype.h>
 #include <string.h>
 
@@ -95,7 +96,14 @@ typedef enum {
     INSSEARCH,
     PATSEARCH,
     REPSEARCH,
-} SearchState;
+} RegexpSearchState;
+
+typedef enum {
+    PARENTSCAN,
+    CHILDSCAN,
+    TERMINALSCAN,
+    FOUND,
+} NamespaceSearchState;
 
 typedef Array(char) String;
 
@@ -244,63 +252,84 @@ static inline bool scan_namespace_res_start_end(TSLexer *lexer, unsigned positio
 }
 
 static inline bool scan_namespace_res_content(TSLexer *lexer) {
-    bool index_flag = false;
+    NamespaceSearchState ss = PARENTSCAN;
+    char lookahead = lexer->lookahead;
+    bool prev_was_backslash = true;
 
-    for (;;) {
-        if (is_eof(lexer)) {
-            return false;
-        }
-
-        switch (lexer->lookahead) {
-        case ']':
-            if (index_flag) {
-                index_flag = false;
-            }
-            consume(lexer);
-            break;
-        case '[':
-            if (!index_flag) {
-                index_flag = true;
-            }
-            consume(lexer);
-            break;
-        case '$':
-            consume(lexer);
-            if (lexer->lookahead != '\\' || index_flag) {
-                continue;
-            }
-            else {
+    while (ss != FOUND && !is_eof(lexer)) {
+        switch (ss) {
+        case PARENTSCAN:
+            if (lookahead == '\n') {
                 return false;
             }
-            break;
-        case '\\':
-            if (!index_flag) {
+
+            if (prev_was_backslash && lookahead == '\\') {
+                return false;
+            }
+            else if (prev_was_backslash) {
+                prev_was_backslash = false;
+            }
+            else if (lookahead == '\\') {
+                ss = TERMINALSCAN;
+                prev_was_backslash = true;
                 mark_end(lexer);
             }
+
             consume(lexer);
             break;
-        case '=':
-        case '&':
-        case '|':
-        case '+':
-        case '-':
-        case '/':
-        case '*':
-        case '<':
-        case '>':
-        case '%':
-        case '!':
-        case '^':
-        case '~':
-        case '\n':
-            lexer->result_symbol = NAMESPACE_RESOLUTION_CONTENT;
+        case CHILDSCAN:
+            if (prev_was_backslash && lookahead == '\\') {
+                return false;
+            }
+            else if (prev_was_backslash) {
+                prev_was_backslash = false;
+            }
+            else if (lookahead == '\\') {
+                ss = TERMINALSCAN;
+                prev_was_backslash = true;
+                mark_end(lexer);
+                consume(lexer);
+                break;
+            }
+
+            if (!iswalnum(lookahead) || lookahead != '_' || lookahead != '.') {
+                ss = FOUND;
+                break;
+            }
+
             consume(lexer);
-            return true;
-        default:
+            break;            
+        case TERMINALSCAN:
+            if (prev_was_backslash && lookahead == '\\') {
+                return false;
+            }
+            else if (prev_was_backslash) {
+                prev_was_backslash = false;
+            }
+            else if (lookahead == '\\') {
+                ss = CHILDSCAN;
+                prev_was_backslash = true;
+                mark_end(lexer);
+                consume(lexer);
+                break;
+            }
+
+            if (iswspace(lookahead) || memchr("-[](),=&>|<!+/*%~^", lookahead, 17) != NULL) {
+                ss = FOUND;
+                break;
+            }
+
             consume(lexer);
+            break;
+        default: // unreachable
             break;
         }
+
+        lookahead = lexer->lookahead;
     }
+
+    lexer->result_symbol = NAMESPACE_RESOLUTION_CONTENT;
+    return (ss == FOUND);
 }
 
 static inline bool scan_maybe_section_header(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool is_prefix_search) {
@@ -950,7 +979,7 @@ static inline bool scan_custom_resource_identifier(TSLexer *lexer) {
 }
 
 static inline bool scan_for_regex_suffix(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
-    SearchState ss = NOTSEARCHING;
+    RegexpSearchState ss = NOTSEARCHING;
     TokenType result;
     char *search_target;
 
