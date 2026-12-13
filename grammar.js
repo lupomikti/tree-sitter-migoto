@@ -863,7 +863,10 @@ export default grammar({
       optional($.execution_modifier),
       alias(/run/i, $.instruction),
       '=',
-      choice($._callable_section, /(?:Snapshot|Restore)InitialTextures/i),
+      choice(
+        $._callable_section,
+        alias(/(?:Snapshot|Restore)InitialTextures/i, $.callable_non_section),
+      ),
       $._newline,
     ),
 
@@ -1246,12 +1249,15 @@ export default grammar({
     ),
 
     _limited_language_variable: $ => choice(
-      alias($._indexed_slot, $.shader_variable),
+      $.indexed_slot,
       alias(/(?:[vhdgpc]s-cb\d\d?|vb\d|ib|(?:[rf]_)?bb)/i, $.buffer_variable),
       alias(/(?:[pc]s-u\d|s?o\d|od|[vhdgpc]s(?:-t\d\d?\d?))/i, $.shader_variable),
     ),
 
-    _indexed_slot: $ => seq(/([pc]s-u|[vhdgpc]s-(?:t|cb))/i, $.index_expression),
+    indexed_slot: $ => seq(
+      alias(/([pc]s-u|[vhdgpc]s-(?:t|cb))/i, $.shader_variable),
+      $.index_expression,
+    ),
 
     resource_identifier: $ => choice(
       token(/(?:this|(?:ini|stereo)params|cursor_(?:mask|color))/i),

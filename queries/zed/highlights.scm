@@ -217,6 +217,8 @@
 (builtin_function
   (function_name) @function)
 
+(callable_non_section) @function
+
 (callable_commandlist
   [
     (callable_prefix) @function

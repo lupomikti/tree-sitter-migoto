@@ -3128,9 +3128,14 @@
               "name": "_callable_section"
             },
             {
-              "type": "PATTERN",
-              "value": "(?:Snapshot|Restore)InitialTextures",
-              "flags": "i"
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "(?:Snapshot|Restore)InitialTextures",
+                "flags": "i"
+              },
+              "named": true,
+              "value": "callable_non_section"
             }
           ]
         },
@@ -6445,13 +6450,8 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_indexed_slot"
-          },
-          "named": true,
-          "value": "shader_variable"
+          "type": "SYMBOL",
+          "name": "indexed_slot"
         },
         {
           "type": "ALIAS",
@@ -6475,13 +6475,18 @@
         }
       ]
     },
-    "_indexed_slot": {
+    "indexed_slot": {
       "type": "SEQ",
       "members": [
         {
-          "type": "PATTERN",
-          "value": "([pc]s-u|[vhdgpc]s-(?:t|cb))",
-          "flags": "i"
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "([pc]s-u|[vhdgpc]s-(?:t|cb))",
+            "flags": "i"
+          },
+          "named": true,
+          "value": "shader_variable"
         },
         {
           "type": "SYMBOL",

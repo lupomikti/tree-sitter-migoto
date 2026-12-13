@@ -114,8 +114,6 @@
   operator: _ @prepend_space)
 
 ; misc.
-(block) @prepend_empty_softline
-
 (_
   condition: (operational_expression) @append_empty_softline)
 
@@ -167,6 +165,7 @@
 [
   (runtime_parameter)
   (resource_format)
+  (bind_flag)
 ] @upper_case
 
 (comment) @leaf @allow_blank_line_before @prepend_empty_softline
