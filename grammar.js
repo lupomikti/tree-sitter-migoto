@@ -330,6 +330,7 @@ export default grammar({
     ),
 
     key_run_instruction: $ => seq(
+      optional($.execution_modifier),
       alias(/run/i, $.instruction),
       '=',
       list_seq($.callable_commandlist, ','),
@@ -344,6 +345,7 @@ export default grammar({
     ),
 
     key_assignment_statement: $ => seq(
+      optional($.execution_modifier),
       field('name', choice(
         $.ini_parameter,
         $.named_variable,
