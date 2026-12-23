@@ -70,12 +70,12 @@ const dxgi_types_regex = new RustRegex(`(?xi)(?:DXGI_FORMAT_)?(?:
 )`);
 
 const hlsl_semantic_regex_d3d9up = new RustRegex(`(?xi)(?:
-  (BINORMAL|BLENDINDICES|BLENDWEIGHT|COLOR|NORMAL|POSITION|TANGENT|TEXCOORD|TESSFACTOR|DEPTH)\\d+|
+  (BINORMAL|BLENDINDICES|BLENDWEIGHT|COLOR|NORMAL|POSITION|TANGENT|TEXCOORD|TESSFACTOR|DEPTH)\\d*|
   POSITIONT|FOG|PSIZE\\d*|VFACE|VPOS
 )`);
 
 const hlsl_semantic_regex_d3d10up = new RustRegex(`(?xi)(?:
-  SV_(?:ClipDistance|CullDistance|Target)\d+|
+  SV_(?:ClipDistance|CullDistance|Target)\d*|
   SV_(?:(?:Inner)?Coverage|Depth(?:(?:Less|Greater)Equal)?|DispatchThreadID|DomainLocation|GroupID|GroupIndex|
   GroupThreadID|GSInstanceID|(?:Inside)?TessFactor|InstanceID|IsFrontFace|OutputControlPointID|Position|PrimitiveID|
   RenderTargetArrayIndex|SampleIndex|StencilRef|VertexID|ViewportArrayIndex|ShadingRate)
@@ -161,12 +161,6 @@ export default grammar({
   ],
 
   word: $ => $.fixed_value,
-
-  inline: $ => [
-    $._key_section_key,
-    $._preset_section_key,
-    $._setting_statement_key,
-  ],
 
   externals: $ => [
     $._external_line,
@@ -778,6 +772,7 @@ export default grammar({
             alias($.fixed_value, $.resource_property),
             field('arguments', $.arguments),
           )),
+          // $._resource_property_method_call,
           '=',
           field('value', choice($.resource_format, $.integer)),
           $._newline,
@@ -1332,7 +1327,7 @@ export default grammar({
       (?:rt|res|window)_(?:width|height) | (?:vertex|index|instance)_count | first_(?:vertex|index|instance) |
       thread_group_count_[xyz] | indirect_offset | draw_type | cursor_(?: showing | (?:screen_|window_|hotspot_)?[xy] ) |
       time | hunting | sli | frame_analysis | effective_dpi | (?:raw_|eye_)?separation | convergence |
-      frame_time | fps | (?:frame|dispatch|draw)_number |
+      frame_time | fps | (?:frame|dispatch|draw)_number | resource_filter |
       stereo_(?:active|available) | scissor_(?:left|top|right|bottom)
     )`),
 

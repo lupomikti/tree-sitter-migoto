@@ -3,6 +3,7 @@
 #include "tree_sitter/array.h"
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <wctype.h>
 #include <string.h>
 
@@ -47,6 +48,19 @@ typedef enum {
     ERROR_SENTINEL,
 } TokenType;
 
+typedef struct {
+    size_t len;
+    char * word;
+    int conflict_pos; // 0 = lhs, 1 = rhs, 2 = all
+} Word;
+
+// Keep sorted in ascending order by length
+const Word RESERVED_WORDS[] = {
+    {12, "filter_index", 0},
+    {15, "resource_filter", 1},
+    {0, 0, -1}
+};
+
 const char *SECTION_PREFIX_NAMES[] = {
     "shaderoverride",
     "shaderregex",
@@ -55,6 +69,7 @@ const char *SECTION_PREFIX_NAMES[] = {
     "textureoverride",
     "resource",
     "include",
+    "filter",
     "preset",
     "pool",
     "key",
@@ -169,7 +184,7 @@ static inline bool is_eof(TSLexer *lexer) { return lexer->eof(lexer); }
 static inline void mark_end(TSLexer *lexer) { lexer->mark_end(lexer); }
 
 /// Lowercase a string in place
-static inline char *_tolower_str(char *_Str) {
+static inline char * _tolower_str(char *_Str) {
     size_t i = 0;
 
     while (_Str[i] != '\0') {
@@ -298,7 +313,7 @@ static inline bool scan_namespace_res_content(TSLexer *lexer) {
             }
 
             consume(lexer);
-            break;            
+            break;
         case TERMINALSCAN:
             if (prev_was_backslash && lookahead == '\\') {
                 return false;
@@ -348,10 +363,9 @@ static inline bool scan_maybe_section_header(Scanner *scanner, TSLexer *lexer, c
     while (iswspace(lexer->lookahead) && !is_eof(lexer)) {
         // if it's a prefix search we should skip the leading whitespace and not include it in the final token
         if (is_prefix_search && (
-            valid_symbols[COMMANDLIST_CALLABLE_PREFIX] ||
-            valid_symbols[CUSTOMSHADER_CALLABLE_PREFIX] ||
-            valid_symbols[CUSTOMRESOURCE_HEADER_PREFIX] ||
-            valid_symbols[RESOURCEPOOL_HEADER_PREFIX]
+            valid_symbols[COMMANDLIST_CALLABLE_PREFIX] || valid_symbols[CUSTOMSHADER_CALLABLE_PREFIX] ||
+            valid_symbols[CUSTOMRESOURCE_HEADER_PREFIX] || valid_symbols[RESOURCEPOOL_HEADER_PREFIX] ||
+            valid_symbols[RESOURCEFILTER_HEADER_PREFIX]
         ))
         {
             skip(lexer);
@@ -729,6 +743,148 @@ static inline bool scan_section_header_lookahead(Scanner *scanner, TSLexer *lexe
         lexer->result_symbol = SECTION_HEADER_START;
         return false;
     }
+}
+
+static inline bool scan_for_reserved_token(Scanner *scanner, TSLexer *lexer, int *did_match_prefix) {
+    int idx = 0;
+    size_t current_length = RESERVED_WORDS[idx].len;
+
+    if (iswspace(lexer->lookahead)) {
+        skip(lexer);
+    }
+
+    char initial_lookahead = towlower(lexer->lookahead);
+
+    *did_match_prefix = -1; // -1 means the first letter is not an 'r' or 'f'
+
+    // fprintf(stderr, "[Lykare]: Testing first char\n");
+    if (initial_lookahead != 'f' && initial_lookahead != 'r') {
+        return false;
+    }
+
+    size_t prefix_lengths[] = {6, 8};
+    char * prefixes[] = {"filter", "resource"};
+    TokenType results[] = { RESOURCEFILTER_HEADER_PREFIX, CUSTOMRESOURCE_HEADER_PREFIX };
+
+    // fprintf(stderr, "[Lykare]: starting loop iteration\n");
+    while (!is_eof(lexer) && current_length != 0) {
+        for (int i = 0; i < current_length; i++) {
+            array_push(&scanner->word, lexer->lookahead);
+            consume(lexer);
+
+            if ((*did_match_prefix) <= 0 && prefix_lengths[idx] == i + 1) {
+                array_push(&scanner->word, '\0');
+                *did_match_prefix = !strcmp(strlwr(scanner->word.contents), prefixes[idx]);
+                array_pop(&scanner->word);
+                if (*did_match_prefix) {
+                    // fprintf(stderr, "[Lykare]: Found a prefix!\n");
+                    mark_end(lexer);
+                }
+                else {
+                    current_length = RESERVED_WORDS[++idx].len;
+                }
+                continue;
+            }
+
+            while (current_length == i + 1) {
+                array_push(&scanner->word, '\0');
+                if (!strcmp(strlwr(scanner->word.contents), RESERVED_WORDS[idx].word)) {
+                    // fprintf(stderr, "[Lykare]: Found a reserved word!\n");
+                    reset(scanner);
+
+                    if (RESERVED_WORDS[idx].conflict_pos == 2) {
+                        mark_end(lexer);
+                        return true;
+                    }
+
+                    // Check ahead for context that tells us this isn't actually a reserved word
+                    char lookahead = lexer->lookahead;
+
+                    if (lookahead == ']') {
+                        lexer->result_symbol = results[idx];
+                        return false;
+                    }
+
+                    if (lookahead == '=') {
+                        // if it should only be considered reserved on the rhs
+                        if (RESERVED_WORDS[idx].conflict_pos == 1) {
+                            lexer->result_symbol = results[idx];
+                            return false;
+                        }
+                        mark_end(lexer);
+                        return true;
+                    }
+
+                    if (lookahead == '\n') {
+                        // if it should only be considered reserved on the lhs
+                        if (RESERVED_WORDS[idx].conflict_pos == 0) {
+                            lexer->result_symbol = results[idx];
+                            return false;
+                        }
+                        mark_end(lexer);
+                        return true;
+                    }
+
+                    if (!iswspace(lookahead)) {
+                        lexer->result_symbol = results[idx];
+                        return false;
+                    }
+
+                    // if we reach here, lookahead must be whitespace
+                    while (!is_eof(lexer)) {
+                        consume(lexer);
+                        lookahead = lexer->lookahead;
+
+                        if (lookahead == ']') {
+                            lexer->result_symbol = results[idx];
+                            return false;
+                        }
+
+                        if (lookahead == '=') {
+                            // if it should only be considered reserved on the rhs
+                            if (RESERVED_WORDS[idx].conflict_pos == 1) {
+                                lexer->result_symbol = results[idx];
+                                return false;
+                            }
+                            mark_end(lexer);
+                            return true;
+                        }
+
+                        if (lookahead == '\n') {
+                            // if it should only be considered reserved on the lhs
+                            if (RESERVED_WORDS[idx].conflict_pos == 0) {
+                                lexer->result_symbol = results[idx];
+                                return false;
+                            }
+                            mark_end(lexer);
+                            return true;
+                        }
+
+                        if (!iswspace(lookahead)) {
+                            lexer->result_symbol = results[idx];
+                            return false;
+                        }
+                    }
+
+                    current_length = 0;
+                    break;
+                }
+                else {
+                    array_pop(&scanner->word);
+                    // if we matched a prefix for the same idx earlier, don't try any other reserved prefix words
+                    if (*did_match_prefix) {
+                        lexer->result_symbol = results[idx];
+                        reset(scanner);
+                        return false;
+                    }
+                    current_length = RESERVED_WORDS[++idx].len;
+                }
+            }
+        }
+    }
+
+    reset(scanner);
+    return false;
 }
 
 static inline bool scan_not_pooled_variable_lookahead(Scanner *scanner, TSLexer *lexer) {
@@ -1223,6 +1379,22 @@ bool tree_sitter_migoto_external_scanner_scan(void *payload, TSLexer *lexer, con
     );
 
     if (is_prefix_search) {
+        bool is_reserved = false;
+        int *did_match_prefix;
+
+        if (valid_symbols[CUSTOMRESOURCE_HEADER_PREFIX] || valid_symbols[RESOURCEFILTER_HEADER_PREFIX]) {
+            // fprintf(stderr, "[Lykare]: identify a reserved word using the scanner\n");
+            is_reserved = scan_for_reserved_token(scanner, lexer, did_match_prefix);
+            if (!is_reserved) {
+                if (*did_match_prefix >= 0) {
+                    return *did_match_prefix;
+                }
+            }
+            else {
+                return false;
+            }
+        }
+
         // fprintf(stderr, "[Lykare]: Header Prefix Search, not Regex\n");
         return scan_section_header_prefix(scanner, lexer, valid_symbols, is_prefix_search);
     }

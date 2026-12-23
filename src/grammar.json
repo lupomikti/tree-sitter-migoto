@@ -6792,7 +6792,7 @@
     },
     "runtime_parameter": {
       "type": "PATTERN",
-      "value": "(?xi)(\n      (?:rt|res|window)_(?:width|height) | (?:vertex|index|instance)_count | first_(?:vertex|index|instance) |\n      thread_group_count_[xyz] | indirect_offset | draw_type | cursor_(?: showing | (?:screen_|window_|hotspot_)?[xy] ) |\n      time | hunting | sli | frame_analysis | effective_dpi | (?:raw_|eye_)?separation | convergence |\n      frame_time | fps | (?:frame|dispatch|draw)_number |\n      stereo_(?:active|available) | scissor_(?:left|top|right|bottom)\n    )"
+      "value": "(?xi)(\n      (?:rt|res|window)_(?:width|height) | (?:vertex|index|instance)_count | first_(?:vertex|index|instance) |\n      thread_group_count_[xyz] | indirect_offset | draw_type | cursor_(?: showing | (?:screen_|window_|hotspot_)?[xy] ) |\n      time | hunting | sli | frame_analysis | effective_dpi | (?:raw_|eye_)?separation | convergence |\n      frame_time | fps | (?:frame|dispatch|draw)_number | resource_filter |\n      stereo_(?:active|available) | scissor_(?:left|top|right|bottom)\n    )"
     },
     "static_runtime_parameter": {
       "type": "PATTERN",
@@ -7295,11 +7295,11 @@
       "members": [
         {
           "type": "PATTERN",
-          "value": "(?xi)(?:\n  (BINORMAL|BLENDINDICES|BLENDWEIGHT|COLOR|NORMAL|POSITION|TANGENT|TEXCOORD|TESSFACTOR|DEPTH)\\d+|\n  POSITIONT|FOG|PSIZE\\d*|VFACE|VPOS\n)"
+          "value": "(?xi)(?:\n  (BINORMAL|BLENDINDICES|BLENDWEIGHT|COLOR|NORMAL|POSITION|TANGENT|TEXCOORD|TESSFACTOR|DEPTH)\\d*|\n  POSITIONT|FOG|PSIZE\\d*|VFACE|VPOS\n)"
         },
         {
           "type": "PATTERN",
-          "value": "(?xi)(?:\n  SV_(?:ClipDistance|CullDistance|Target)d+|\n  SV_(?:(?:Inner)?Coverage|Depth(?:(?:Less|Greater)Equal)?|DispatchThreadID|DomainLocation|GroupID|GroupIndex|\n  GroupThreadID|GSInstanceID|(?:Inside)?TessFactor|InstanceID|IsFrontFace|OutputControlPointID|Position|PrimitiveID|\n  RenderTargetArrayIndex|SampleIndex|StencilRef|VertexID|ViewportArrayIndex|ShadingRate)\n)"
+          "value": "(?xi)(?:\n  SV_(?:ClipDistance|CullDistance|Target)d*|\n  SV_(?:(?:Inner)?Coverage|Depth(?:(?:Less|Greater)Equal)?|DispatchThreadID|DomainLocation|GroupID|GroupIndex|\n  GroupThreadID|GSInstanceID|(?:Inside)?TessFactor|InstanceID|IsFrontFace|OutputControlPointID|Position|PrimitiveID|\n  RenderTargetArrayIndex|SampleIndex|StencilRef|VertexID|ViewportArrayIndex|ShadingRate)\n)"
         }
       ]
     },
@@ -7605,11 +7605,7 @@
       "name": "error_sentinel"
     }
   ],
-  "inline": [
-    "_key_section_key",
-    "_preset_section_key",
-    "_setting_statement_key"
-  ],
+  "inline": [],
   "supertypes": [
     "section",
     "primary_statement",
