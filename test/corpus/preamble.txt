@@ -58,3 +58,37 @@ condition = hunting == 0
         right: (numeric_constant))))
   (comment)
   (comment))
+
+====
+One Character Namespace
+====
+
+namespace = A
+
+[CommandListB]
+$\A\x = 1
+run = CommandList\A\Go
+
+---
+
+(document
+  (preamble
+    (namespace_declaration
+      (namespace_key)
+      (namespace)))
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (assignment_statement
+        (named_variable
+          (namespace)
+          (variable_identifier))
+        (numeric_constant))
+      (run_instruction
+        (instruction)
+        (callable_commandlist
+          (callable_prefix)
+          (namespace)
+          (section_identifier))))))
