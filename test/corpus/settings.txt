@@ -1311,3 +1311,488 @@ filter_refresh_rate = -1
         (setting_statement_key)
         (setting_statement_value
           (numeric_constant))))))
+
+====
+File Names Without A Usual Extension
+====
+
+[ResourceA]
+filename = body-shared
+filename = body-1
+filename = a - b
+filename = a b c
+filename = body.001
+filename = body(1)
+filename = body (1)
+filename = a+b
+filename = a=b
+filename = -a
+filename = .hidden
+filename = тіло
+filename = 身体
+filename = a, b
+filename = a
+filename = body-shared ; a comment
+FileName =  body-shared  
+filename = \\server\Mods\body.dds
+filename = Mods\\body-shared
+filename = C:\Mods\body\
+
+[CustomShaderA]
+vs = body
+ps = body-shared
+hs = 1 - 2
+ds = my body
+gs = Shaders\
+cs = 123
+
+[Include]
+include_recursive = Mods\
+exclude_recursive = \\server\Mods\
+user_config = d3dx-user
+
+[System]
+proxy_d3d11 = d3d11-proxy
+
+[Rendering]
+cache_directory = Shader Cache
+
+[Loader]
+target = my-game
+module = d3d11-mod
+launch = game -windowed
+
+---
+
+(document
+  (setting_section
+    (setting_section_header
+      (header_prefix)
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value))
+        (comment))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))))
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))))
+  (setting_section
+    (setting_section_header
+      (header_prefix)
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))))
+  (setting_section
+    (setting_section_header
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))))
+  (setting_section
+    (setting_section_header
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))))
+  (setting_section
+    (setting_section_header
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value))))))
+
+====
+File Names That Are Also Another Value
+====
+
+[ResourceA]
+filename = body
+filename = my body
+filename = 1 - 2
+filename = 1-2
+filename = 123
+filename = body-shared.dds
+filename = Mods\my-body
+
+[CustomShaderA]
+cs = null
+cs = body-shared.hlsl
+
+[Loader]
+loader = my-launcher.exe
+filenames = 1 - 2
+
+---
+
+(document
+  (setting_section
+    (setting_section_header
+      (header_prefix)
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_setting_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_value)
+          (fixed_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (static_binary_expression
+            (numeric_constant)
+            (numeric_constant))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (resource_data_array_expression
+            (numeric_constant)
+            (numeric_constant))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))))
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (null)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))))
+  (setting_section
+    (setting_section_header
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (static_binary_expression
+            (numeric_constant)
+            (numeric_constant)))))))
+
+====
+File Names With A Dollar Or An Equals Sign, And URLs To Launch
+====
+
+[ResourceA]
+filename = a$b.dds
+filename = $body.dds
+filename = body $1
+filename = =body
+filename = $Mods\body.dds
+filename = Mods/$body
+filename = $body
+
+[Include]
+include = $Mods\mod.ini
+
+[CustomShaderA]
+ps = =body.hlsl
+
+[Loader]
+target = my$game.exe
+launch = steam://rungameid/1234
+launch = https://example.com/run?id=1;2&name=a b
+launch = shell:AppsFolder\Game!App ; a comment
+launch = C:\Games\game.exe
+launch = game.exe
+
+---
+
+(document
+  (setting_section
+    (setting_section_header
+      (header_prefix)
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (named_variable
+            (variable_identifier))))))
+  (setting_section
+    (setting_section_header
+      (header_prefix)
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))))
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))))
+  (setting_section
+    (setting_section_header
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value))
+        (comment))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value))))))
+
+====
+Loader Values Without An Extension
+====
+
+[Loader]
+loader = my-launcher
+loader = XXMI Launcher
+Loader = launcher
+loader = my-launcher.exe
+
+[LOADER]
+loader = Launcher\my-launcher
+loaders = 1 - 2
+
+[TextureOverrideLoader]
+hash = 12345678
+
+---
+
+(document
+  (setting_section
+    (setting_section_header
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_value)
+          (fixed_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_setting_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))))
+  (setting_section
+    (setting_section_header
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (static_binary_expression
+            (numeric_constant)
+            (numeric_constant))))))
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (free_text))))))

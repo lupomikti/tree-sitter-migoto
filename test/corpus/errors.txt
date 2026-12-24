@@ -349,3 +349,155 @@ iteration =
 1,2
 
 ---
+
+=====================
+File Name With A Colon
+:error
+=====================
+
+[ResourceA]
+filename = a:b
+
+---
+
+=====================
+File Name With An Asterisk
+:error
+=====================
+
+[ResourceA]
+filename = a*b
+
+---
+
+=====================
+File Name With A Question Mark
+:error
+=====================
+
+[ResourceA]
+filename = a?b
+
+---
+
+=====================
+File Name With A Quote
+:error
+=====================
+
+[ResourceA]
+filename = a"b
+
+---
+
+=====================
+File Name With Angle Brackets
+:error
+=====================
+
+[ResourceA]
+filename = <a>
+
+---
+
+=====================
+File Name With A Vertical Bar
+:error
+=====================
+
+[ResourceA]
+filename = a|b
+
+---
+
+=====================
+Path With An Asterisk
+:error
+=====================
+
+[ResourceA]
+filename = Mods\*
+
+---
+
+=====================
+Shader File Name With A Colon
+:error
+=====================
+
+[CustomShaderA]
+cs = a:b
+
+---
+
+=====================
+Empty File Name
+:error
+=====================
+
+[ResourceA]
+filename =
+
+---
+
+=====================
+File Name On The Next Line
+:error
+=====================
+
+[ResourceA]
+filename =
+body-shared
+
+---
+
+=====================
+Path With A Trailing Separator On The Next Line
+:error
+=====================
+
+[ResourceA]
+filename =
+Mods\
+
+---
+
+=====================
+File Name With A Dash On Another Key
+:error
+=====================
+
+[ResourceA]
+width = body-shared
+
+---
+
+=====================
+File Name With A Dash On A Key That Starts Like A File Name Key
+:error
+=====================
+
+[ResourceA]
+filenames = body-shared
+
+---
+
+=====================
+URL On Another File Name Key
+:error
+=====================
+
+[Loader]
+target = https://example.com/run
+
+---
+
+=====================
+Drive Letter Alone To Launch
+:error
+=====================
+
+[Loader]
+launch = C:
+
+---

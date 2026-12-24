@@ -55,6 +55,15 @@ const resource_type_values = new RustRegex(`(?xi)(?:
   (?:RW)?(?:Append|Consume)?StructuredBuffer|(?:RW)?(?:ByteAddress)?Buffer|(?:RW)?Texture[123]D|TextureCube
 )`);
 
+// One token for the key and the [Loader] header:
+// two tokens for the same word would make every key that starts with one of the names below an error.
+const loader_word = /loader/i;
+
+// keys that take any file name
+const launch_key = /launch/i;
+const file_name_keys = choice(/filename|user_config|proxy_d3d11|target|module/i, launch_key, loader_word);
+const custom_shader_file_keys = /[vhdgpc]s/i;
+
 // keys that take a comma list of integers
 const iteration_key = /iteration/i;
 const filter_refresh_rate_key = /filter_refresh_rate/i;
@@ -259,6 +268,8 @@ export default grammar({
     // splits the parser at the key, because `1` is another token in a list than in other values
     [$.setting_statement, $._iteration_key],
     [$.setting_statement, $._filter_refresh_rate_key],
+    // likewise, because a file name would swallow values such as `1 - 2`
+    [$.setting_statement, $._file_name_key],
   ],
 
   rules: {
@@ -576,7 +587,7 @@ export default grammar({
       '[',
       choice(
         alias(
-          /(Logging|System|Device|Stereo|Rendering|Hunting|Profile|ConvergenceMap|Loader|Input)/i,
+          choice(/(Logging|System|Device|Stereo|Rendering|Hunting|Profile|ConvergenceMap|Input)/i, loader_word),
           $.header_identifier,
         ),
         // (?:Resource|Pool|Filter).+
@@ -611,6 +622,7 @@ export default grammar({
           $._setting_statement_key,
           $._bracketed_setting_statement_key,
           alias(choice(iteration_key, filter_refresh_rate_key), $.setting_statement_key),
+          alias(file_name_keys, $.setting_statement_key),
         )),
         '=',
         field('value', $.setting_statement_value),
@@ -645,9 +657,23 @@ export default grammar({
       ),
       // the shader name keys used in custom shader sections which can be a path or null
       seq(
-        field('key', alias(/[vhdgpc]s/i, $.setting_statement_key)),
+        field('key', alias(custom_shader_file_keys, $.setting_statement_key)),
         '=',
         field('value', alias($._specific_custom_shader_value, $.setting_statement_value)),
+        $._newline,
+      ),
+      // the same keys, the directory keys and the general file name keys, with a name that is no other value
+      seq(
+        field('key', $._file_name_key),
+        '=',
+        field('value', alias($._file_name_value, $.setting_statement_value)),
+        $._newline,
+      ),
+      // the only file name key that also takes a URL
+      seq(
+        field('key', alias(launch_key, $.setting_statement_key)),
+        '=',
+        field('value', alias($._url_value, $.setting_statement_value)),
         $._newline,
       ),
       // any keys that take KeyBindings, which can also be a single free_text node or single exception_character node
@@ -695,6 +721,29 @@ export default grammar({
     _bracketed_setting_statement_key: $ => alias(custom_shader_keys_with_brackets, $.setting_statement_key),
 
     _setting_statement_key: $ => alias($.fixed_value, $.setting_statement_key),
+
+    _file_name_key: $ => choice(
+      alias(choice(file_name_keys, custom_shader_file_keys), $.setting_statement_key),
+      $._directory_setting_statement_key,
+    ),
+
+    // a name that is also another value keeps the other reading
+    _file_name_value: $ => prec.dynamic(-1, choice(
+      alias($._file_name, $.file_key_value),
+      alias($._loose_path, $.path_key_value),
+    )),
+
+    // immediate, so that an empty value does not take the next line as its name
+    _file_name: _ => token.immediate(/[^\s>\\|\/<?:*";](?:[^>\\|\/<?:*";\r\n]*[^\s>\\|\/<?:*";])?/),
+
+    // separators that path_regex rejects: `Mods\`, `\\server\Mods`, `Mods\\body.dds`
+    _loose_path: _ => token.immediate(/(?:[a-z]:)?(?:[^\s>|<?:*";][^>|<?:*";\r\n]*)?[\\\/](?:[^>|<?:*";\r\n]*[^\s>|<?:*";])?/i),
+
+    _url_value: $ => prec.dynamic(-1, alias($._url, $.path_key_value)),
+
+    // Two characters before the colon tell a scheme from a drive.
+    // A URL can hold `;`, so only a blank before it starts a comment.
+    _url: _ => token.immediate(/[a-z][a-z0-9+.\-]+:(?:\S|[ \t]+[^\s;])+/i),
 
     _iteration_key: $ => alias(iteration_key, $.setting_statement_key),
 
