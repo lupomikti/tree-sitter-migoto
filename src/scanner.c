@@ -1380,14 +1380,14 @@ bool tree_sitter_migoto_external_scanner_scan(void *payload, TSLexer *lexer, con
 
     if (is_prefix_search) {
         bool is_reserved = false;
-        int *did_match_prefix;
+        int did_match_prefix = -1;
 
         if (valid_symbols[CUSTOMRESOURCE_HEADER_PREFIX] || valid_symbols[RESOURCEFILTER_HEADER_PREFIX]) {
             // fprintf(stderr, "[Lykare]: identify a reserved word using the scanner\n");
-            is_reserved = scan_for_reserved_token(scanner, lexer, did_match_prefix);
+            is_reserved = scan_for_reserved_token(scanner, lexer, &did_match_prefix);
             if (!is_reserved) {
-                if (*did_match_prefix >= 0) {
-                    return *did_match_prefix;
+                if (did_match_prefix >= 0) {
+                    return did_match_prefix;
                 }
             }
             else {
