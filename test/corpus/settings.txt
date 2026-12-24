@@ -1120,3 +1120,194 @@ match_priority = 1
         (setting_statement_key)
         (setting_statement_value
           (numeric_constant))))))
+
+====
+Comma Lists Of Numbers
+====
+
+[TextureOverrideA]
+iteration = 1,2,3
+iteration = 1, 2, 3
+iteration = 1
+
+[Device]
+filter_refresh_rate = 60, 59
+
+[ResourceA]
+data = 1 2 3
+
+[KeyA]
+transition = 1, 2
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)))))
+  (setting_section
+    (setting_section_header
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)))))
+  (setting_section
+    (setting_section_header
+      (header_prefix)
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (resource_data_array_expression
+            (numeric_constant)
+            (numeric_constant)
+            (numeric_constant))))))
+  (key_section
+    (key_section_header
+      (header_prefix)
+      (header_identifier))
+    (key_section_body
+      (key_setting_statement
+        (key_section_key)
+        (numeric_constant)
+        (numeric_constant)))))
+
+====
+Spacing, Signs And Length Of Comma Lists
+====
+
+[TextureOverrideA]
+iteration = 1,2,3,4,5,6,7,8,9,10
+iteration = 1,2,3,4,5,6,7,8,9,10,
+Iteration = 1,  2,	3  
+iteration = +1,02
+iteration = 1,2,
+iteration = 1, 
+iteration = 1,2 ; two numbers
+match_priority = 1
+
+[Device]
+FILTER_Refresh_Rate = 60,
+filter_refresh_rate = 60,0,59
+filter_refresh_rate = -60, 1
+filter_refresh_rate = 0x3c
+filter_refresh_rate = 59.94
+filter_refresh_rate = -1
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant))
+        (comment))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)))))
+  (setting_section
+    (setting_section_header
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_setting_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant))))))

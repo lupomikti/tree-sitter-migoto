@@ -128,3 +128,224 @@ topology = 0x20 / 0x28
 
 ---
 
+=====================
+Blank Before A Comma In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1 ,2
+
+---
+
+=====================
+Tab Before A Comma In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1	,2
+
+---
+
+=====================
+Blank Before A Later Comma In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1, 2 ,3
+
+---
+
+=====================
+Empty Item In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,,2
+
+---
+
+=====================
+Empty First Item In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = ,1
+
+---
+
+=====================
+Empty Last Item Before A Comma In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,2,,
+
+---
+
+=====================
+Negative Number In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,-2
+
+---
+
+=====================
+Negative First Number In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = -1,2
+
+---
+
+=====================
+Zero In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,0
+
+---
+
+=====================
+Zero As The First Number In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 0,1
+
+---
+
+=====================
+Blank After A Sign In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,+ 2
+
+---
+
+=====================
+Hexadecimal Number In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,0x2
+
+---
+
+=====================
+Hexadecimal First Number In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 0x1,2
+
+---
+
+=====================
+Decimal Number In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,2.5
+
+---
+
+=====================
+Decimal First Number In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1.5,2
+
+---
+
+=====================
+Exponent In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,1e3
+
+---
+
+=====================
+Word In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,write
+
+---
+
+=====================
+Line Break After A Comma In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,
+2
+
+---
+
+=====================
+Eleventh Number In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,2,3,4,5,6,7,8,9,10,11
+
+---
+
+=====================
+Eleventh Refresh Rate In A Comma List
+:error
+=====================
+
+[Device]
+filter_refresh_rate = 1,2,3,4,5,6,7,8,9,10,11
+
+---
+
+=====================
+Comma List Of Integers On Another Key
+:error
+=====================
+
+[TextureOverrideA]
+match_priority = 1,2
+
+---
+
+=====================
+Comma List On The Next Line
+:error
+=====================
+
+[TextureOverrideA]
+iteration =
+1,2
+
+---

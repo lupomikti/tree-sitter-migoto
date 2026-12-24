@@ -369,3 +369,26 @@ w = 9, 2, 6
           (numeric_constant)
           (numeric_constant)
           (numeric_constant))))))
+
+=====
+Blank Item In A Key Section List
+=====
+
+[KeyFoo]
+transition = 1,2,,3
+
+---
+
+(document
+  (key_section
+    (key_section_header
+      (header_prefix)
+      (header_identifier))
+    (key_section_body
+      (key_setting_statement
+        (key_section_key)
+        (numeric_constant)
+        (numeric_constant)
+        (numeric_constant
+          (MISSING "numeric_constant_token1"))
+        (numeric_constant)))))

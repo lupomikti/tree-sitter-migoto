@@ -55,6 +55,11 @@ const resource_type_values = new RustRegex(`(?xi)(?:
   (?:RW)?(?:Append|Consume)?StructuredBuffer|(?:RW)?(?:ByteAddress)?Buffer|(?:RW)?Texture[123]D|TextureCube
 )`);
 
+// keys that take a comma list of integers
+const iteration_key = /iteration/i;
+const filter_refresh_rate_key = /filter_refresh_rate/i;
+const max_integer_list_length = 10;
+
 // Enumerated because a general signed word would also match unary expressions such as `-time`.
 const signed_resource_flag_regex = new RustRegex(`(?xi)[+-](?:
   vertex_buffer | index_buffer | constant_buffer | shader_resource | stream_output | render_target |
@@ -103,6 +108,35 @@ const list_seq = (rule, separator, trailing_separator = false) =>
   trailing_separator ?
     seq(rule, repeat(seq(separator, rule)), optional(separator)) :
     seq(rule, repeat(seq(separator, rule)));
+
+/**
+ * Repeats a rule 1 to `max` times
+ *
+ * @param {RuleOrLiteral} rule
+ * @param {number} max
+ * @returns {RuleOrLiteral}
+ */
+const repeat_up_to = (rule, max) => max > 1 ? seq(rule, optional(repeat_up_to(rule, max - 1))) : rule;
+
+/**
+ * A list that the DLL reads with `%d,%d,...`, which skips blanks before a number but not before a comma
+ *
+ * The tokens are immediate, so that a list can neither start nor go on in the next line.
+ *
+ * @param {GrammarSymbols<string>} $
+ * @param {RegExp} integer_regex
+ * @returns {PrecDynamicRule}
+ */
+const integer_list = ($, integer_regex) => {
+  const integer = alias(token.immediate(integer_regex), $.numeric_constant);
+  const next_integer = seq($._integer_list_comma, integer);
+
+  return prec.dynamic(-1, seq(
+    integer,
+    optional(repeat_up_to(next_integer, max_integer_list_length - 1)),
+    optional($._integer_list_comma),
+  ));
+};
 
 /**
  * Adapted from tree-sitter-lua, this function returns the rule for defining a binary expression
@@ -222,6 +256,9 @@ export default grammar({
     [$._frame_analysis_option_list, $.analysis_instruction],
     // the whitespace after a flag can separate it from the next flag or end the value
     [$._masked_flags_value],
+    // splits the parser at the key, because `1` is another token in a list than in other values
+    [$.setting_statement, $._iteration_key],
+    [$.setting_statement, $._filter_refresh_rate_key],
   ],
 
   rules: {
@@ -570,9 +607,23 @@ export default grammar({
     setting_statement: $ => choice(
       // general setting keys that don't need special handling
       seq(
-        field('key', choice($._setting_statement_key, $._bracketed_setting_statement_key)),
+        field('key', choice(
+          $._setting_statement_key,
+          $._bracketed_setting_statement_key,
+          alias(choice(iteration_key, filter_refresh_rate_key), $.setting_statement_key),
+        )),
         '=',
         field('value', $.setting_statement_value),
+        $._newline,
+      ),
+      // the only keys that take a comma list of integers
+      seq(
+        choice(
+          seq(field('key', $._iteration_key), '=', field('value', alias($._iteration_list, $.setting_statement_value))),
+          seq(field('key', $._filter_refresh_rate_key), '=', field('value', alias($._filter_refresh_rate_list, $.setting_statement_value))),
+        ),
+        // explicit, because as an extra it could also stand before a comma
+        optional($._significant_ws),
         $._newline,
       ),
       // the only keys that take signed flags
@@ -644,6 +695,19 @@ export default grammar({
     _bracketed_setting_statement_key: $ => alias(custom_shader_keys_with_brackets, $.setting_statement_key),
 
     _setting_statement_key: $ => alias($.fixed_value, $.setting_statement_key),
+
+    _iteration_key: $ => alias(iteration_key, $.setting_statement_key),
+
+    _filter_refresh_rate_key: $ => alias(filter_refresh_rate_key, $.setting_statement_key),
+
+    // a number below 1 ends this list
+    _iteration_list: $ => integer_list($, /\+?0*[1-9]\d*/),
+
+    _filter_refresh_rate_list: $ => integer_list($, /[+-]?\d+/),
+
+    // The comma is a regex, because a literal would replace the plain `,` during error recovery:
+    // a blank item in a key section's list would then drop the whole line.
+    _integer_list_comma: _ => seq(alias(token.immediate(/,/), ','), optional(token.immediate(/[ \t]+/))),
 
     setting_statement_value: $ => choice(
       $._common_setting_value,
