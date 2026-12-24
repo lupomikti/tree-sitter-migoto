@@ -38,3 +38,93 @@ endif
 
 ---
 
+=====================
+Signed Flag Glued To A Signed Flag
+:error
+=====================
+
+[TextureOverrideA]
+match_cpu_access_flags = +write-read
+
+---
+
+=====================
+Unsigned Flag Glued To A Signed Flag
+:error
+=====================
+
+[TextureOverrideA]
+match_cpu_access_flags = write-read
+
+---
+
+=====================
+Flags Joined With A Plus
+:error
+=====================
+
+[TextureOverrideA]
+match_cpu_access_flags = write+read
+
+---
+
+=====================
+Negative Flag Name With Extra Letters
+:error
+=====================
+
+[TextureOverrideA]
+match_cpu_access_flags = -readwrite
+
+---
+
+=====================
+Positive Flag Name With Extra Letters
+:error
+=====================
+
+[TextureOverrideA]
+match_cpu_access_flags = +readonly
+
+---
+
+=====================
+Signed Flag On Another Key
+:error
+=====================
+
+[TextureOverrideA]
+bind_flags = +shader_resource
+
+---
+
+=====================
+Glued Signed Flag On Another Key
+:error
+=====================
+
+[TextureOverrideA]
+topology = triangle_list+shared
+
+---
+
+=====================
+Flag Mask That Is Not Hexadecimal
+:error
+=====================
+
+[TextureOverrideA]
+match_bind_flags = 0x1 / 2
+
+---
+
+=====================
+Flag Mask With Blanks On Another Key
+:error
+=====================
+
+[TextureOverrideA]
+topology = 0x20 / 0x28
+
+---
+

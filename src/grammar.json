@@ -1671,6 +1671,81 @@
                 "type": "ALIAS",
                 "content": {
                   "type": "PATTERN",
+                  "value": "match_(?:bind|cpu_access|misc)_flags",
+                  "flags": "i"
+                },
+                "named": true,
+                "value": "setting_statement_key"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "="
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "FIELD",
+                  "name": "value",
+                  "content": {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_common_setting_value"
+                    },
+                    "named": true,
+                    "value": "setting_statement_value"
+                  }
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "value",
+                      "content": {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_masked_flags_value"
+                        },
+                        "named": true,
+                        "value": "setting_statement_value"
+                      }
+                    },
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_significant_ws"
+                        },
+                        {
+                          "type": "BLANK"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_newline"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "key",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
                   "value": "(?:match_d?)?hash",
                   "flags": "i"
                 },
@@ -1955,6 +2030,142 @@
       "members": [
         {
           "type": "SYMBOL",
+          "name": "_common_setting_value"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_fixed_value_list"
+        },
+        {
+          "type": "FIELD",
+          "name": "fixed_value",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "fixed_value"
+            },
+            "named": true,
+            "value": "fixed_setting_key_value"
+          }
+        }
+      ]
+    },
+    "_masked_flags_value": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "fixed_value",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "fixed_value"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_signed_resource_flag"
+                    }
+                  ]
+                },
+                "named": true,
+                "value": "fixed_setting_key_value"
+              }
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "0x[0-9a-fA-F]+[ \\t]*\\/[ \\t]+0x[0-9a-fA-F]+"
+              },
+              "named": true,
+              "value": "path_key_value"
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "fixed_value"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_signed_resource_flag"
+                      },
+                      "named": true,
+                      "value": "fixed_value"
+                    }
+                  ]
+                },
+                {
+                  "type": "REPEAT1",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_significant_ws"
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "fixed_value"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_signed_resource_flag"
+                            },
+                            "named": true,
+                            "value": "fixed_value"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "PREC_DYNAMIC",
+              "value": -1,
+              "content": {
+                "type": "SYMBOL",
+                "name": "_significant_ws"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
+    },
+    "_common_setting_value": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
           "name": "resource_format"
         },
         {
@@ -1988,20 +2199,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_list_expression"
-        },
-        {
-          "type": "FIELD",
-          "name": "fixed_value",
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "fixed_value"
-            },
-            "named": true,
-            "value": "fixed_setting_key_value"
-          }
+          "name": "list_expression"
         }
       ]
     },
@@ -4033,19 +4231,6 @@
         {
           "type": "SYMBOL",
           "name": "marking_actions_option_list"
-        }
-      ]
-    },
-    "_list_expression": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "list_expression"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_fixed_value_list"
         }
       ]
     },
@@ -7330,6 +7515,10 @@
         }
       }
     },
+    "_signed_resource_flag": {
+      "type": "PATTERN",
+      "value": "(?xi)[+-](?:\n  vertex_buffer | index_buffer | constant_buffer | shader_resource | stream_output | render_target |\n  depth_stencil | unordered_access | decoder | video_encoder |\n  write | read |\n  generate_mips | shared | texturecube | drawindirect_args | buffer_allow_raw_views | buffer_structured |\n  resource_clamp | shared_keyedmutex | gdi_compatible | shared_nthandle | restricted_content |\n  restrict_shared_resource | restrict_shared_resource_driver | guarded | tile_pool | tiled | hw_protected\n)"
+    },
     "doc_comment": {
       "type": "PREC",
       "value": 3,
@@ -7472,6 +7661,9 @@
     [
       "_frame_analysis_option_list",
       "analysis_instruction"
+    ],
+    [
+      "_masked_flags_value"
     ]
   ],
   "precedences": [],

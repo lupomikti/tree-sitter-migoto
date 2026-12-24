@@ -886,3 +886,237 @@ pool_index_type = fifo
         (setting_statement_key)
         (setting_statement_value
           (fixed_setting_key_value))))))
+
+====
+Signed Resource Flags
+====
+
+[TextureOverrideA]
+match_cpu_access_flags = +write -read
+match_cpu_access_flags = -read
+match_bind_flags = shader_resource -RENDER_TARGET
+match_misc_flags = +shared_nthandle shared
+match_cpu_access_flags = write
+match_cpu_access_flags = write read
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_value)
+          (fixed_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_setting_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_value)
+          (fixed_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_value)
+          (fixed_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_setting_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_value)
+          (fixed_value))))))
+
+====
+Signed Resource Flag Spacing
+====
+
+[TextureOverrideA]
+MATCH_Bind_Flags = +shader_resource	-render_target
+Match_CPU_Access_Flags = +write -read   
+match_MISC_flags = +shared   ; one flag
+match_misc_flags = +shared -guarded ; two flags
+match_misc_flags = shared guarded; two flags
+match_bind_flags = -decoder	
+match_priority = 1
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_value)
+          (fixed_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_value)
+          (fixed_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_setting_key_value))
+        (comment))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_value)
+          (fixed_value))
+        (comment))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_value)
+          (fixed_value))
+        (comment))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_setting_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant))))))
+
+====
+Malformed Flags Leave The Next Line Alone
+====
+
+[TextureOverrideA]
+match_bind_flags = +writer
+match_cpu_access_flags = write+
+match_priority = 1
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_setting_key_value))
+        (ERROR
+          (UNEXPECTED '\n')))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_setting_key_value))
+        (ERROR))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant))))))
+
+====
+Signed Values That Are Not Flags
+====
+
+[TextureOverrideA]
+match_priority = -1
+match_depth = >= 4
+filter_index = -time
+filter_index = -$a
+filter_index = $a - $b
+filter_index = -inf
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fuzzy_match_expression
+            (fuzzy_operator)
+            (integer))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (static_unary_expression
+            (runtime_parameter))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (static_unary_expression
+            (named_variable
+              (variable_identifier)))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (static_binary_expression
+            (named_variable
+              (variable_identifier))
+            (named_variable
+              (variable_identifier)))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (language_constant))))))
+
+====
+Resource Flags With A Mask
+====
+
+[TextureOverrideA]
+match_bind_flags = 0x20 / 0x28
+match_bind_flags = 0x20/0x28
+match_misc_flags = 0x2	/  0x2 ; one flag
+match_cpu_access_flags = 0x10000
+match_priority = 1
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value))
+        (comment))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_setting_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant))))))
