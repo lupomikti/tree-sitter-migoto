@@ -501,3 +501,65 @@ Drive Letter Alone To Launch
 launch = C:
 
 ---
+
+=====================
+Comma At The End Of A Key Section Setting That Is No List
+:error
+=====================
+
+[KeyFoo]
+delay = 1,
+
+---
+
+=====================
+Blank Item On A Key Section Setting That Is No List
+:error
+=====================
+
+[KeyFoo]
+delay = ,1
+
+---
+
+=====================
+Key Section List Without Items Or Commas
+:error
+=====================
+
+[KeyFoo]
+type = cycle
+$a =
+
+---
+
+=====================
+Comma At The End Of A Value In A Preset Section
+:error
+=====================
+
+[PresetFoo]
+$a = 1,
+
+---
+
+=====================
+Blank Item In A Preset Section
+:error
+=====================
+
+[PresetFoo]
+$a = 0,,1
+
+---
+
+=====================
+Key Section List That Goes On In The Next Line
+:error
+=====================
+
+[KeyFoo]
+$a = 1,
+2
+
+---
