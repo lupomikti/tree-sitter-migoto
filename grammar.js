@@ -28,7 +28,7 @@ const PREC = {
 
 const custom_section_name = /[^=$,\[\]\r\n]+/i;
 
-const namespace_regex = /[^\s>\\|\/<?:*="$][^>\\|\/<?:*=$\r\n]+(?:[\\\/][^>\\|\/<?:*=$\r\n]+)*/i;
+const namespace_regex = /[^\s>\\|\/<?:*="$][^>\\|\/<?:*=$\r\n]*(?:[\\\/][^>\\|\/<?:*=$\r\n]+)*/i;
 
 const path_regex = /(?:(?:(?:[a-z]:|\.[\.]?)?[\\\/])?(?:\.\.|[^\s>\\|\/<?:*"$][^>\\|\/<?:*"$\r\n]*)(?:[\\\/](?:\.\.|[^\s>\\|\/<?:*"$][^>\\|\/<?:*"$\r\n]*))+)/i;
 // numbers can be in file extensions only if there is at least one non-number present in it too
@@ -53,6 +53,30 @@ const setting_section_key_binding_keys = new RustRegex(`(?xi)(?:
 
 const resource_type_values = new RustRegex(`(?xi)(?:
   (?:RW)?(?:Append|Consume)?StructuredBuffer|(?:RW)?(?:ByteAddress)?Buffer|(?:RW)?Texture[123]D|TextureCube
+)`);
+
+// One token for the key and the [Loader] header:
+// two tokens for the same word would make every key that starts with one of the names below an error.
+const loader_word = /loader/i;
+
+// keys that take any file name
+const launch_key = /launch/i;
+const file_name_keys = choice(/filename|user_config|proxy_d3d11|target|module/i, launch_key, loader_word);
+const custom_shader_file_keys = /[vhdgpc]s/i;
+
+// keys that take a comma list of integers
+const iteration_key = /iteration/i;
+const filter_refresh_rate_key = /filter_refresh_rate/i;
+const max_integer_list_length = 10;
+
+// Enumerated because a general signed word would also match unary expressions such as `-time`.
+const signed_resource_flag_regex = new RustRegex(`(?xi)[+-](?:
+  vertex_buffer | index_buffer | constant_buffer | shader_resource | stream_output | render_target |
+  depth_stencil | unordered_access | decoder | video_encoder |
+  write | read |
+  generate_mips | shared | texturecube | drawindirect_args | buffer_allow_raw_views | buffer_structured |
+  resource_clamp | shared_keyedmutex | gdi_compatible | shared_nthandle | restricted_content |
+  restrict_shared_resource | restrict_shared_resource_driver | guarded | tile_pool | tiled | hw_protected
 )`);
 
 const dxgi_types_regex = new RustRegex(`(?xi)(?:DXGI_FORMAT_)?(?:
@@ -93,6 +117,47 @@ const list_seq = (rule, separator, trailing_separator = false) =>
   trailing_separator ?
     seq(rule, repeat(seq(separator, rule)), optional(separator)) :
     seq(rule, repeat(seq(separator, rule)));
+
+/**
+ * A comma list in which any item can be blank, as the DLL reads the lists of a cycle key
+ *
+ * @param {RuleOrLiteral} rule
+ * @returns {ChoiceRule}
+ */
+const cycle_list = (rule) =>
+  choice(
+    repeat1(','),
+    seq(repeat(','), rule, repeat(seq(repeat1(','), rule)), repeat(',')),
+  );
+
+/**
+ * Repeats a rule 1 to `max` times
+ *
+ * @param {RuleOrLiteral} rule
+ * @param {number} max
+ * @returns {RuleOrLiteral}
+ */
+const repeat_up_to = (rule, max) => max > 1 ? seq(rule, optional(repeat_up_to(rule, max - 1))) : rule;
+
+/**
+ * A list that the DLL reads with `%d,%d,...`, which skips blanks before a number but not before a comma
+ *
+ * The tokens are immediate, so that a list can neither start nor go on in the next line.
+ *
+ * @param {GrammarSymbols<string>} $
+ * @param {RegExp} integer_regex
+ * @returns {PrecDynamicRule}
+ */
+const integer_list = ($, integer_regex) => {
+  const integer = alias(token.immediate(integer_regex), $.numeric_constant);
+  const next_integer = seq($._integer_list_comma, integer);
+
+  return prec.dynamic(-1, seq(
+    integer,
+    optional(repeat_up_to(next_integer, max_integer_list_length - 1)),
+    optional($._integer_list_comma),
+  ));
+};
 
 /**
  * Adapted from tree-sitter-lua, this function returns the rule for defining a binary expression
@@ -210,6 +275,13 @@ export default grammar({
   conflicts: $ => [
     // could probably be eliminated by making [Hunting] a specially handled section
     [$._frame_analysis_option_list, $.analysis_instruction],
+    // the whitespace after a flag can separate it from the next flag or end the value
+    [$._masked_flags_value],
+    // splits the parser at the key, because `1` is another token in a list than in other values
+    [$.setting_statement, $._iteration_key],
+    [$.setting_statement, $._filter_refresh_rate_key],
+    // likewise, because a file name would swallow values such as `1 - 2`
+    [$.setting_statement, $._file_name_key],
   ],
 
   rules: {
@@ -300,7 +372,7 @@ export default grammar({
       seq(
         field('key', alias($._key_section_listable_key, $.key_section_key)),
         '=',
-        field('value', choice(list_seq($.numeric_constant, ','), list_seq(alias($.fixed_value, $.fixed_key_key_value), ','))),
+        field('value', choice(cycle_list($.numeric_constant), cycle_list(alias($.fixed_value, $.fixed_key_key_value)))),
         $._newline,
       ),
       seq(
@@ -327,14 +399,14 @@ export default grammar({
       optional($.execution_modifier),
       alias(/run/i, $.instruction),
       '=',
-      list_seq($.callable_commandlist, ','),
+      cycle_list($.callable_commandlist),
       $._newline,
     ),
 
     key_condition_statement: $ => seq(
       field('key', alias(/condition/i, $.condition_key)),
       '=',
-      list_seq($._operational_expression, ','),
+      cycle_list($._operational_expression),
       $._newline,
     ),
 
@@ -527,7 +599,7 @@ export default grammar({
       '[',
       choice(
         alias(
-          /(Logging|System|Device|Stereo|Rendering|Hunting|Profile|ConvergenceMap|Loader|Input)/i,
+          choice(/(Logging|System|Device|Stereo|Rendering|Hunting|Profile|ConvergenceMap|Input)/i, loader_word),
           $.header_identifier,
         ),
         // (?:Resource|Pool|Filter).+
@@ -558,9 +630,34 @@ export default grammar({
     setting_statement: $ => choice(
       // general setting keys that don't need special handling
       seq(
-        field('key', choice($._setting_statement_key, $._bracketed_setting_statement_key)),
+        field('key', choice(
+          $._setting_statement_key,
+          $._bracketed_setting_statement_key,
+          alias(choice(iteration_key, filter_refresh_rate_key), $.setting_statement_key),
+          alias(file_name_keys, $.setting_statement_key),
+        )),
         '=',
         field('value', $.setting_statement_value),
+        $._newline,
+      ),
+      // the only keys that take a comma list of integers
+      seq(
+        choice(
+          seq(field('key', $._iteration_key), '=', field('value', alias($._iteration_list, $.setting_statement_value))),
+          seq(field('key', $._filter_refresh_rate_key), '=', field('value', alias($._filter_refresh_rate_list, $.setting_statement_value))),
+        ),
+        // explicit, because as an extra it could also stand before a comma
+        optional($._significant_ws),
+        $._newline,
+      ),
+      // the only keys that take signed flags
+      seq(
+        field('key', alias(/match_(?:bind|cpu_access|misc)_flags/i, $.setting_statement_key)),
+        '=',
+        choice(
+          field('value', alias($._common_setting_value, $.setting_statement_value)),
+          seq(field('value', alias($._masked_flags_value, $.setting_statement_value)), optional($._significant_ws)),
+        ),
         $._newline,
       ),
       // the hash key needs to take free_text, which would normally conflict with fixed_value here
@@ -572,9 +669,23 @@ export default grammar({
       ),
       // the shader name keys used in custom shader sections which can be a path or null
       seq(
-        field('key', alias(/[vhdgpc]s/i, $.setting_statement_key)),
+        field('key', alias(custom_shader_file_keys, $.setting_statement_key)),
         '=',
         field('value', alias($._specific_custom_shader_value, $.setting_statement_value)),
+        $._newline,
+      ),
+      // the same keys, the directory keys and the general file name keys, with a name that is no other value
+      seq(
+        field('key', $._file_name_key),
+        '=',
+        field('value', alias($._file_name_value, $.setting_statement_value)),
+        $._newline,
+      ),
+      // the only file name key that also takes a URL
+      seq(
+        field('key', alias(launch_key, $.setting_statement_key)),
+        '=',
+        field('value', alias($._url_value, $.setting_statement_value)),
         $._newline,
       ),
       // any keys that take KeyBindings, which can also be a single free_text node or single exception_character node
@@ -623,7 +734,65 @@ export default grammar({
 
     _setting_statement_key: $ => alias($.fixed_value, $.setting_statement_key),
 
+    _file_name_key: $ => choice(
+      alias(choice(file_name_keys, custom_shader_file_keys), $.setting_statement_key),
+      $._directory_setting_statement_key,
+    ),
+
+    // a name that is also another value keeps the other reading
+    _file_name_value: $ => prec.dynamic(-1, choice(
+      alias($._file_name, $.file_key_value),
+      alias($._loose_path, $.path_key_value),
+    )),
+
+    // immediate, so that an empty value does not take the next line as its name
+    _file_name: _ => token.immediate(/[^\s>\\|\/<?:*";](?:[^>\\|\/<?:*";\r\n]*[^\s>\\|\/<?:*";])?/),
+
+    // separators that path_regex rejects: `Mods\`, `\\server\Mods`, `Mods\\body.dds`
+    _loose_path: _ => token.immediate(/(?:[a-z]:)?(?:[^\s>|<?:*";][^>|<?:*";\r\n]*)?[\\\/](?:[^>|<?:*";\r\n]*[^\s>|<?:*";])?/i),
+
+    _url_value: $ => prec.dynamic(-1, alias($._url, $.path_key_value)),
+
+    // Two characters before the colon tell a scheme from a drive.
+    // A URL can hold `;`, so only a blank before it starts a comment.
+    _url: _ => token.immediate(/[a-z][a-z0-9+.\-]+:(?:\S|[ \t]+[^\s;])+/i),
+
+    _iteration_key: $ => alias(iteration_key, $.setting_statement_key),
+
+    _filter_refresh_rate_key: $ => alias(filter_refresh_rate_key, $.setting_statement_key),
+
+    // a number below 1 ends this list
+    _iteration_list: $ => integer_list($, /\+?0*[1-9]\d*/),
+
+    _filter_refresh_rate_list: $ => integer_list($, /[+-]?\d+/),
+
+    // The comma is a regex, because a literal would replace the plain `,` during error recovery:
+    // an invalid item in a key section's list would then drop the items after it.
+    _integer_list_comma: _ => seq(alias(token.immediate(/,/), ','), optional(token.immediate(/[ \t]+/))),
+
     setting_statement_value: $ => choice(
+      $._common_setting_value,
+      $._fixed_value_list,
+      field('fixed_value', alias($.fixed_value, $.fixed_setting_key_value)),
+    ),
+
+    _masked_flags_value: $ => {
+      const flag = choice($.fixed_value, alias($._signed_resource_flag, $.fixed_value));
+
+      return seq(
+        choice(
+          field('fixed_value', alias(choice($.fixed_value, $._signed_resource_flag), $.fixed_setting_key_value)),
+          // a value and its mask, as the same node as `0x1/0x2`, which is already a path
+          alias(/0x[0-9a-fA-F]+[ \t]*\/[ \t]+0x[0-9a-fA-F]+/, $.path_key_value),
+          // the whitespace is explicit because glued flags such as `+write-read` are invalid
+          seq(flag, repeat1(seq($._significant_ws, flag))),
+        ),
+        // without this, error recovery reads the next line as more flags
+        optional(prec.dynamic(-1, $._significant_ws)),
+      );
+    },
+
+    _common_setting_value: $ => choice(
       $.resource_format,
       alias(resource_type_values, $.resource_type),
       $.boolean_value,
@@ -631,8 +800,7 @@ export default grammar({
       $._path_value,
       $.static_operational_expression,
       $.fuzzy_match_expression,
-      $._list_expression,
-      field('fixed_value', alias($.fixed_value, $.fixed_setting_key_value)),
+      $.list_expression,
     ),
 
     commandlist_section_header: $ => seq(
@@ -1023,11 +1191,6 @@ export default grammar({
       $.marking_actions_option_list,
     ),
 
-    _list_expression: $ => choice(
-      $.list_expression,
-      $._fixed_value_list,
-    ),
-
     // written to guarantee 2 or more desired nodes
     key_binding_expression: $ => seq(
       choice(
@@ -1186,7 +1349,7 @@ export default grammar({
       seq(field('operator', choice('-', '+', '!', '~')), field('operand', $.static_operational_expression)),
     ),
 
-    static_list_expression: $ => list_seq($._static_value, ','),
+    static_list_expression: $ => cycle_list($._static_value),
 
     _operational_expression: $ => choice(
       $.operational_expression,
@@ -1454,6 +1617,8 @@ export default grammar({
     free_text_no_colon: _ => /[^\\\/;:="${}\s]+/i,
 
     fixed_value: _ => token(prec(-1, /[a-z0-9][a-z0-9_]+/i)),
+
+    _signed_resource_flag: _ => signed_resource_flag_regex,
 
     // based on tree-sitter-zig github PR#10
     doc_comment: $ => prec(3, seq(

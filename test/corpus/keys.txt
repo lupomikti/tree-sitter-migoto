@@ -369,3 +369,159 @@ w = 9, 2, 6
           (numeric_constant)
           (numeric_constant)
           (numeric_constant))))))
+
+=====
+Blank Items In A Key Section List
+=====
+
+[KeyFoo]
+type = cycle
+$a = 0,,1
+$b = ,1,,
+x1 = , , 1 , ,2 ; note
+y1 = ,
+transition = 1,2,,3
+release_transition = ,
+transition_type = ,linear,,cosine
+condition = ,$a == 1,,ResourceA->stride == 2
+run = ,CommandListA,,CommandList\B\C
+
+---
+
+(document
+  (key_section
+    (key_section_header
+      (header_prefix)
+      (header_identifier))
+    (key_section_body
+      (key_setting_statement
+        (key_section_key)
+        (key_section_value
+          (fixed_key_key_value)))
+      (key_assignment_statement
+        (named_variable
+          (variable_identifier))
+        (static_list_expression
+          (numeric_constant)
+          (numeric_constant)))
+      (key_assignment_statement
+        (named_variable
+          (variable_identifier))
+        (static_list_expression
+          (numeric_constant)))
+      (key_assignment_statement
+        (ini_parameter)
+        (static_list_expression
+          (numeric_constant)
+          (numeric_constant))
+        (comment))
+      (key_assignment_statement
+        (ini_parameter)
+        (static_list_expression))
+      (key_setting_statement
+        (key_section_key)
+        (numeric_constant)
+        (numeric_constant)
+        (numeric_constant))
+      (key_setting_statement
+        (key_section_key))
+      (key_setting_statement
+        (key_section_key)
+        (fixed_key_key_value)
+        (fixed_key_key_value))
+      (key_condition_statement
+        (condition_key)
+        (binary_expression
+          (named_variable
+            (variable_identifier))
+          (numeric_constant))
+        (binary_expression
+          (property_access_expression
+            (custom_resource
+              (resource_prefix)
+              (section_identifier))
+            (resource_property))
+          (numeric_constant)))
+      (key_run_instruction
+        (instruction)
+        (callable_commandlist
+          (callable_prefix)
+          (section_identifier))
+        (callable_commandlist
+          (callable_prefix)
+          (namespace)
+          (section_identifier))))))
+
+=====
+Comma At The End Of A Key Section List
+=====
+
+[KeyFoo]
+type = cycle
+$a = 0,1,
+$b = 5, ; note
+x1 = 1, 2 ,
+transition = 100,200,
+transition_type = linear,cosine,
+condition = $a == 1, ResourceA->stride == 2,
+run = CommandListA, CommandList\B\C,
+
+---
+
+(document
+  (key_section
+    (key_section_header
+      (header_prefix)
+      (header_identifier))
+    (key_section_body
+      (key_setting_statement
+        (key_section_key)
+        (key_section_value
+          (fixed_key_key_value)))
+      (key_assignment_statement
+        (named_variable
+          (variable_identifier))
+        (static_list_expression
+          (numeric_constant)
+          (numeric_constant)))
+      (key_assignment_statement
+        (named_variable
+          (variable_identifier))
+        (static_list_expression
+          (numeric_constant))
+        (comment))
+      (key_assignment_statement
+        (ini_parameter)
+        (static_list_expression
+          (numeric_constant)
+          (numeric_constant)))
+      (key_setting_statement
+        (key_section_key)
+        (numeric_constant)
+        (numeric_constant))
+      (key_setting_statement
+        (key_section_key)
+        (fixed_key_key_value)
+        (fixed_key_key_value))
+      (key_condition_statement
+        (condition_key)
+        (binary_expression
+          (named_variable
+            (variable_identifier))
+          (numeric_constant))
+        (binary_expression
+          (property_access_expression
+            (custom_resource
+              (resource_prefix)
+              (section_identifier))
+            (resource_property))
+          (numeric_constant)))
+      (key_run_instruction
+        (instruction)
+        (callable_commandlist
+          (callable_prefix)
+          (section_identifier))
+        (callable_commandlist
+          (callable_prefix)
+          (namespace)
+          (section_identifier))))))

@@ -38,3 +38,528 @@ endif
 
 ---
 
+=====================
+Signed Flag Glued To A Signed Flag
+:error
+=====================
+
+[TextureOverrideA]
+match_cpu_access_flags = +write-read
+
+---
+
+=====================
+Unsigned Flag Glued To A Signed Flag
+:error
+=====================
+
+[TextureOverrideA]
+match_cpu_access_flags = write-read
+
+---
+
+=====================
+Flags Joined With A Plus
+:error
+=====================
+
+[TextureOverrideA]
+match_cpu_access_flags = write+read
+
+---
+
+=====================
+Negative Flag Name With Extra Letters
+:error
+=====================
+
+[TextureOverrideA]
+match_cpu_access_flags = -readwrite
+
+---
+
+=====================
+Positive Flag Name With Extra Letters
+:error
+=====================
+
+[TextureOverrideA]
+match_cpu_access_flags = +readonly
+
+---
+
+=====================
+Signed Flag On Another Key
+:error
+=====================
+
+[TextureOverrideA]
+bind_flags = +shader_resource
+
+---
+
+=====================
+Glued Signed Flag On Another Key
+:error
+=====================
+
+[TextureOverrideA]
+topology = triangle_list+shared
+
+---
+
+=====================
+Flag Mask That Is Not Hexadecimal
+:error
+=====================
+
+[TextureOverrideA]
+match_bind_flags = 0x1 / 2
+
+---
+
+=====================
+Flag Mask With Blanks On Another Key
+:error
+=====================
+
+[TextureOverrideA]
+topology = 0x20 / 0x28
+
+---
+
+=====================
+Blank Before A Comma In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1 ,2
+
+---
+
+=====================
+Tab Before A Comma In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1	,2
+
+---
+
+=====================
+Blank Before A Later Comma In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1, 2 ,3
+
+---
+
+=====================
+Empty Item In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,,2
+
+---
+
+=====================
+Empty First Item In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = ,1
+
+---
+
+=====================
+Empty Last Item Before A Comma In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,2,,
+
+---
+
+=====================
+Negative Number In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,-2
+
+---
+
+=====================
+Negative First Number In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = -1,2
+
+---
+
+=====================
+Zero In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,0
+
+---
+
+=====================
+Zero As The First Number In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 0,1
+
+---
+
+=====================
+Blank After A Sign In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,+ 2
+
+---
+
+=====================
+Hexadecimal Number In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,0x2
+
+---
+
+=====================
+Hexadecimal First Number In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 0x1,2
+
+---
+
+=====================
+Decimal Number In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,2.5
+
+---
+
+=====================
+Decimal First Number In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1.5,2
+
+---
+
+=====================
+Exponent In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,1e3
+
+---
+
+=====================
+Word In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,write
+
+---
+
+=====================
+Line Break After A Comma In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,
+2
+
+---
+
+=====================
+Eleventh Number In A Comma List
+:error
+=====================
+
+[TextureOverrideA]
+iteration = 1,2,3,4,5,6,7,8,9,10,11
+
+---
+
+=====================
+Eleventh Refresh Rate In A Comma List
+:error
+=====================
+
+[Device]
+filter_refresh_rate = 1,2,3,4,5,6,7,8,9,10,11
+
+---
+
+=====================
+Comma List Of Integers On Another Key
+:error
+=====================
+
+[TextureOverrideA]
+match_priority = 1,2
+
+---
+
+=====================
+Comma List On The Next Line
+:error
+=====================
+
+[TextureOverrideA]
+iteration =
+1,2
+
+---
+
+=====================
+File Name With A Colon
+:error
+=====================
+
+[ResourceA]
+filename = a:b
+
+---
+
+=====================
+File Name With An Asterisk
+:error
+=====================
+
+[ResourceA]
+filename = a*b
+
+---
+
+=====================
+File Name With A Question Mark
+:error
+=====================
+
+[ResourceA]
+filename = a?b
+
+---
+
+=====================
+File Name With A Quote
+:error
+=====================
+
+[ResourceA]
+filename = a"b
+
+---
+
+=====================
+File Name With Angle Brackets
+:error
+=====================
+
+[ResourceA]
+filename = <a>
+
+---
+
+=====================
+File Name With A Vertical Bar
+:error
+=====================
+
+[ResourceA]
+filename = a|b
+
+---
+
+=====================
+Path With An Asterisk
+:error
+=====================
+
+[ResourceA]
+filename = Mods\*
+
+---
+
+=====================
+Shader File Name With A Colon
+:error
+=====================
+
+[CustomShaderA]
+cs = a:b
+
+---
+
+=====================
+Empty File Name
+:error
+=====================
+
+[ResourceA]
+filename =
+
+---
+
+=====================
+File Name On The Next Line
+:error
+=====================
+
+[ResourceA]
+filename =
+body-shared
+
+---
+
+=====================
+Path With A Trailing Separator On The Next Line
+:error
+=====================
+
+[ResourceA]
+filename =
+Mods\
+
+---
+
+=====================
+File Name With A Dash On Another Key
+:error
+=====================
+
+[ResourceA]
+width = body-shared
+
+---
+
+=====================
+File Name With A Dash On A Key That Starts Like A File Name Key
+:error
+=====================
+
+[ResourceA]
+filenames = body-shared
+
+---
+
+=====================
+URL On Another File Name Key
+:error
+=====================
+
+[Loader]
+target = https://example.com/run
+
+---
+
+=====================
+Drive Letter Alone To Launch
+:error
+=====================
+
+[Loader]
+launch = C:
+
+---
+
+=====================
+Comma At The End Of A Key Section Setting That Is No List
+:error
+=====================
+
+[KeyFoo]
+delay = 1,
+
+---
+
+=====================
+Blank Item On A Key Section Setting That Is No List
+:error
+=====================
+
+[KeyFoo]
+delay = ,1
+
+---
+
+=====================
+Key Section List Without Items Or Commas
+:error
+=====================
+
+[KeyFoo]
+type = cycle
+$a =
+
+---
+
+=====================
+Comma At The End Of A Value In A Preset Section
+:error
+=====================
+
+[PresetFoo]
+$a = 1,
+
+---
+
+=====================
+Blank Item In A Preset Section
+:error
+=====================
+
+[PresetFoo]
+$a = 0,,1
+
+---
+
+=====================
+Key Section List That Goes On In The Next Line
+:error
+=====================
+
+[KeyFoo]
+$a = 1,
+2
+
+---
