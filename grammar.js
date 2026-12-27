@@ -1415,7 +1415,7 @@ export default grammar({
 
     hex_literal: _ => /0x[a-f0-9]+/i,
 
-    binary_literal: _ => /0b[01]+/i,
+    // binary_literal: _ => /0b[01]+/i,
 
     string: _ => seq(
       '"',

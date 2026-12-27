@@ -43,3 +43,106 @@ endif
 ---
 
 
+
+====
+Malformed Flags
+====
+
+[TextureOverrideA]
+match_bind_flags = +writer
+match_cpu_access_flags = +write-read
+match_cpu_access_flags = write+
+match_priority = 1
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (resource_flag_list
+            (fixed_value)))
+        (ERROR
+          (UNEXPECTED '\n')))
+          (setting_statement
+            (setting_statement_key)
+            (setting_statement_value
+              (resource_flag_list
+                (fixed_value)))
+            (ERROR
+              (fixed_value)))
+          (setting_statement
+            (setting_statement_key)
+            (setting_statement_value
+              (resource_flag_list
+                (fixed_value)))
+            (ERROR))
+          (setting_statement
+            (setting_statement_key)
+            (setting_statement_value
+              (numeric_constant))))))
+
+=====================
+Signed Flag Glued To A Signed Flag
+:error
+=====================
+
+[TextureOverrideA]
+match_cpu_access_flags = +write-read
+
+---
+
+
+
+=====================
+Unsigned Flag Glued To A Signed Flag
+:error
+=====================
+
+[TextureOverrideA]
+match_cpu_access_flags = write-read
+
+---
+
+
+
+=====================
+Flags Joined With A Plus
+:error
+=====================
+
+[TextureOverrideA]
+match_cpu_access_flags = write+read
+
+---
+
+
+
+=====================
+Negative Flag Name With Extra Letters
+:error
+=====================
+
+[TextureOverrideA]
+match_cpu_access_flags = -readwrite
+
+---
+
+
+
+=====================
+Positive Flag Name With Extra Letters
+:error
+=====================
+
+[TextureOverrideA]
+match_cpu_access_flags = +readonly
+
+---
+
+

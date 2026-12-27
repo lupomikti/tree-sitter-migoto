@@ -7156,11 +7156,6 @@
       "value": "0x[a-f0-9]+",
       "flags": "i"
     },
-    "binary_literal": {
-      "type": "PATTERN",
-      "value": "0b[01]+",
-      "flags": "i"
-    },
     "string": {
       "type": "SEQ",
       "members": [

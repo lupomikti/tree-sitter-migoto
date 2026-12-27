@@ -220,7 +220,7 @@ static inline bool scan_end_of_line(TSLexer *lexer) {
         if (lexer->lookahead == '\n') {
             // fprintf(stderr, "[Lykare]: found newline\n");
             found_end_of_line = true;
-            skip(lexer);
+            consume(lexer);
             break;
         }
         else if (iswspace(lexer->lookahead) && lexer->lookahead != '\n') {
@@ -1276,7 +1276,15 @@ static inline bool scan_for_regex_suffix(Scanner *scanner, TSLexer *lexer, const
 bool tree_sitter_migoto_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     if (valid_symbols[ERROR_SENTINEL]) {
         // fprintf(stderr, "[Lykare]: error\n");
-        return false;
+        
+        // If we are in the error state, then we need to at least handle newlines and EOF checks
+        bool res = scan_end_of_line(lexer);
+
+        if (res) {
+            mark_end(lexer);
+        }
+
+        return res;
     }
 
     if (valid_symbols[NEWLINE]) {
