@@ -69,23 +69,23 @@ match_priority = 1
             (fixed_value)))
         (ERROR
           (UNEXPECTED '\n')))
-          (setting_statement
-            (setting_statement_key)
-            (setting_statement_value
-              (resource_flag_list
-                (fixed_value)))
-            (ERROR
-              (fixed_value)))
-          (setting_statement
-            (setting_statement_key)
-            (setting_statement_value
-              (resource_flag_list
-                (fixed_value)))
-            (ERROR))
-          (setting_statement
-            (setting_statement_key)
-            (setting_statement_value
-              (numeric_constant))))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (resource_flag_list
+            (fixed_value)))
+        (ERROR
+          (fixed_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (resource_flag_list
+            (fixed_value)))
+        (ERROR))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant))))))
 
 =====================
 Signed Flag Glued To A Signed Flag

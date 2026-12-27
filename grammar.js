@@ -95,12 +95,13 @@ const signed_resource_flag_regex = new RustRegex(`(?xi)[-+]?(?:
  * @param {RuleOrLiteral} rule
  * @param {RuleOrLiteral} separator
  * @param {boolean} trailing_separator
+ * @param {Function} repfn
  * @returns {SeqRule}
  */
-const list_seq = (rule, separator, trailing_separator = false) =>
+const list_seq = (rule, separator, trailing_separator = false, repfn = repeat) =>
   trailing_separator ?
-    seq(rule, repeat(seq(separator, rule)), optional(separator)) :
-    seq(rule, repeat(seq(separator, rule)));
+    seq(rule, repfn(seq(separator, rule)), optional(separator)) :
+    seq(rule, repfn(seq(separator, rule)));
 
 /**
  * Adapted from tree-sitter-lua, this function returns the rule for defining a binary expression
@@ -308,7 +309,10 @@ export default grammar({
       seq(
         field('key', alias($._key_section_listable_key, $.key_section_key)),
         '=',
-        field('value', choice(list_seq($.numeric_constant, ','), list_seq(alias($.fixed_value, $.fixed_key_key_value), ','))),
+        field('value', choice(
+          list_seq($.numeric_constant, ','),
+          list_seq(alias($.fixed_value, $.fixed_key_key_value), ','),
+        )),
         $._newline,
       ),
       seq(
@@ -353,7 +357,7 @@ export default grammar({
         $.named_variable,
       )),
       '=',
-      field('expression', $.static_list_expression),
+      field('expression', choice($._static_value, $.static_list_expression)),
       $._newline,
     ),
 
@@ -1047,6 +1051,7 @@ export default grammar({
       $.blend_expression,
       $.frame_analysis_option_list,
       $.marking_actions_option_list,
+      $.static_list_expression,
     ),
 
     _list_expression: $ => choice(
@@ -1215,7 +1220,7 @@ export default grammar({
       seq(field('operator', choice('-', '+', '!', '~')), field('operand', $.static_operational_expression)),
     ),
 
-    static_list_expression: $ => list_seq($._static_value, ','),
+    static_list_expression: $ => list_seq($._static_value, ',', false, repeat1),
 
     _operational_expression: $ => choice(
       $.operational_expression,

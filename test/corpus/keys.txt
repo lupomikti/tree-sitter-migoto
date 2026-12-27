@@ -170,8 +170,7 @@ $var = 4
       (key_assignment_statement
         (named_variable
           (variable_identifier))
-        (static_list_expression
-          (numeric_constant))))))
+        (numeric_constant)))))
 
 =====
 Run Toggles

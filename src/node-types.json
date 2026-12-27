@@ -126,6 +126,10 @@
       {
         "type": "resource_data_array_expression",
         "named": true
+      },
+      {
+        "type": "static_list_expression",
+        "named": true
       }
     ]
   },
@@ -1929,6 +1933,26 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "language_constant",
+            "named": true
+          },
+          {
+            "type": "named_variable",
+            "named": true
+          },
+          {
+            "type": "numeric_constant",
+            "named": true
+          },
+          {
+            "type": "pooled_variable",
+            "named": true
+          },
+          {
+            "type": "runtime_parameter",
+            "named": true
+          },
           {
             "type": "static_list_expression",
             "named": true

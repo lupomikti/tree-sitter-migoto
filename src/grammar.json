@@ -718,8 +718,17 @@
           "type": "FIELD",
           "name": "expression",
           "content": {
-            "type": "SYMBOL",
-            "name": "static_list_expression"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_static_value"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "static_list_expression"
+              }
+            ]
           }
         },
         {
@@ -4114,6 +4123,10 @@
         {
           "type": "SYMBOL",
           "name": "marking_actions_option_list"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "static_list_expression"
         }
       ]
     },
@@ -5614,7 +5627,7 @@
           "name": "_static_value"
         },
         {
-          "type": "REPEAT",
+          "type": "REPEAT1",
           "content": {
             "type": "SEQ",
             "members": [

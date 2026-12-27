@@ -886,3 +886,52 @@ pool_index_type = fifo
         (setting_statement_key)
         (setting_statement_value
           (fixed_setting_key_value))))))
+
+====
+Comma Lists Of Numbers
+====
+
+[TextureOverrideA]
+iteration = 1,2,3
+iteration = 1, 2, 3
+iteration = 1
+
+[Device]
+filter_refresh_rate = 60, 59
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (static_list_expression
+            (numeric_constant)
+            (numeric_constant)
+            (numeric_constant))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (static_list_expression
+            (numeric_constant)
+            (numeric_constant)
+            (numeric_constant))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)))))
+  (setting_section
+    (setting_section_header
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (static_list_expression
+            (numeric_constant)
+            (numeric_constant)))))))
