@@ -58,9 +58,10 @@ local $same_buffer = @ResourceText == @PoolFoo[0] && @PoolFoo[0] == @PoolFoo[1]
       (header_identifier))
     (commandlist_section_body
       (assignment_statement
-        (resource_pool
-          (resource_prefix)
-          (section_identifier)
+        (indexed_pool
+          (resource_pool
+            (resource_prefix)
+            (section_identifier))
           (index_expression
             (numeric_constant)))
         (resource_usage_expression
@@ -77,17 +78,19 @@ local $same_buffer = @ResourceText == @PoolFoo[0] && @PoolFoo[0] == @PoolFoo[1]
           (variable_identifier))
         (numeric_constant))
       (assignment_statement
-        (resource_pool
-          (resource_prefix)
-          (section_identifier)
+        (indexed_pool
+          (resource_pool
+            (resource_prefix)
+            (section_identifier))
           (index_expression
             (named_variable
               (variable_identifier))))
         (resource_usage_expression
           (resource_modifier)
-          (resource_pool
-            (resource_prefix)
-            (section_identifier)
+          (indexed_pool
+            (resource_pool
+              (resource_prefix)
+              (section_identifier))
             (index_expression
               (named_variable
                 (variable_identifier))))))
@@ -109,18 +112,20 @@ local $same_buffer = @ResourceText == @PoolFoo[0] && @PoolFoo[0] == @PoolFoo[1]
         (named_variable
           (variable_identifier))
         (unary_expression
-          (resource_pool
-            (resource_prefix)
-            (section_identifier)
+          (indexed_pool
+            (resource_pool
+              (resource_prefix)
+              (section_identifier))
             (index_expression
               (numeric_constant)))))
       (local_initialisation
         (named_variable
           (variable_identifier))
         (unary_expression
-          (resource_pool
-            (resource_prefix)
-            (section_identifier)
+          (indexed_pool
+            (resource_pool
+              (resource_prefix)
+              (section_identifier))
             (index_expression
               (numeric_constant)))))
       (local_initialisation
@@ -148,22 +153,25 @@ local $same_buffer = @ResourceText == @PoolFoo[0] && @PoolFoo[0] == @PoolFoo[1]
                 (resource_prefix)
                 (section_identifier)))
             (unary_expression
-              (resource_pool
-                (resource_prefix)
-                (section_identifier)
+              (indexed_pool
+                (resource_pool
+                  (resource_prefix)
+                  (section_identifier))
                 (index_expression
                   (numeric_constant)))))
           (binary_expression
             (unary_expression
-              (resource_pool
-                (resource_prefix)
-                (section_identifier)
+              (indexed_pool
+                (resource_pool
+                  (resource_prefix)
+                  (section_identifier))
                 (index_expression
                   (numeric_constant))))
             (unary_expression
-              (resource_pool
-                (resource_prefix)
-                (section_identifier)
+              (indexed_pool
+                (resource_pool
+                  (resource_prefix)
+                  (section_identifier))
                 (index_expression
                   (numeric_constant))))))))))
 
@@ -220,9 +228,10 @@ $unnecessary = PoolMergedSkeletonsRW[$spatial_hash]->SpatialHash(12,13,14,0.125)
             (numeric_constant)
             (numeric_constant))))
       (assignment_statement
-        (resource_pool
-          (resource_prefix)
-          (section_identifier)
+        (indexed_pool
+          (resource_pool
+            (resource_prefix)
+            (section_identifier))
           (index_expression
             (named_variable
               (variable_identifier))))
@@ -235,9 +244,10 @@ $unnecessary = PoolMergedSkeletonsRW[$spatial_hash]->SpatialHash(12,13,14,0.125)
         (named_variable
           (variable_identifier))
         (property_access_expression
-          (resource_pool
-            (resource_prefix)
-            (section_identifier)
+          (indexed_pool
+            (resource_pool
+              (resource_prefix)
+              (section_identifier))
             (index_expression
               (named_variable
                 (variable_identifier))))
@@ -297,9 +307,10 @@ endif
             (named_variable
               (variable_identifier))
             (pooled_variable
-              (resource_pool
-                (resource_prefix)
-                (section_identifier)
+              (indexed_pool
+                (resource_pool
+                  (resource_prefix)
+                  (section_identifier))
                 (index_expression
                   (named_variable
                     (variable_identifier))))))
@@ -308,9 +319,10 @@ endif
           (block
             (assignment_statement
               (pooled_variable
-                (resource_pool
-                  (resource_prefix)
-                  (section_identifier)
+                (indexed_pool
+                  (resource_pool
+                    (resource_prefix)
+                    (section_identifier))
                   (index_expression
                     (named_variable
                       (variable_identifier)))))
@@ -335,9 +347,10 @@ endif
                 (section_identifier))
               (resource_usage_expression
                 (resource_modifier)
-                (resource_pool
-                  (resource_prefix)
-                  (section_identifier)
+                (indexed_pool
+                  (resource_pool
+                    (resource_prefix)
+                    (section_identifier))
                   (index_expression
                     (named_variable
                       (variable_identifier))))))
@@ -350,9 +363,10 @@ endif
             (comment)
             (assignment_statement
               (pooled_variable
-                (resource_pool
-                  (resource_prefix)
-                  (section_identifier)
+                (indexed_pool
+                  (resource_pool
+                    (resource_prefix)
+                    (section_identifier))
                   (index_expression
                     (named_variable
                       (variable_identifier)))))

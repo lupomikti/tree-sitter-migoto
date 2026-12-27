@@ -10,6 +10,8 @@ endif
 
 ---
 
+
+
 =====================
 No Space Before Shader in IFs
 :error
@@ -24,6 +26,8 @@ endif
 
 ---
 
+
+
 =====================
 No Space Before Slot in IFs
 :error
@@ -37,4 +41,5 @@ elifps-t0 === 0
 endif
 
 ---
+
 
