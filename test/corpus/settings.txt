@@ -4,9 +4,9 @@ Loader Section
 
 ; Taken from d3dx.ini
 [Loader]
-target = Game.exe
+target = Game-EN.exe
 loader = Some Launcher.exe
-launch = C:\Games\Some Game\Game.exe
+launch = C:\Games\Some Game\$Game-EN.exe
 module = d3d11.dll
 require_admin = true
 
