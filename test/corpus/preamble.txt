@@ -31,6 +31,20 @@ namespace =
     (namespace_declaration
       (namespace_key))))
 
+=====================
+Single Character Namespace
+=====================
+
+namespace = A
+
+---
+
+(document
+  (preamble
+    (namespace_declaration
+      (namespace_key)
+      (namespace))))
+
 ================
 Complex Preamble
 ================

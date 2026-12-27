@@ -28,7 +28,7 @@ const PREC = {
 
 const custom_section_name = /[^=$,\[\]\r\n]+/i;
 
-const namespace_regex = /[^\s>\\|\/<?:*="$][^>\\|\/<?:*=$\r\n]+(?:[\\\/][^>\\|\/<?:*=$\r\n]+)*/i;
+const namespace_regex = /[^\s>\\|\/<?:*="$][^>\\|\/<?:*=$\r\n]*(?:[\\\/][^>\\|\/<?:*=$\r\n]+)*/i;
 
 const path_regex = /(?:(?:(?:[a-z]:|\.[\.]?)?[\\\/])?(?:\.\.|[^\s>\\|\/<?:*"$][^>\\|\/<?:*"$\r\n]*)(?:[\\\/](?:\.\.|[^\s>\\|\/<?:*"$][^>\\|\/<?:*"$\r\n]*))+)/i;
 // numbers can be in file extensions only if there is at least one non-number present in it too
