@@ -1485,7 +1485,7 @@ export default grammar({
       hlsl_semantic_regex_d3d10up,
     ),
 
-    _signed_resource_flag: $ => token(prec(0, signed_resource_flag_regex)),
+    _signed_resource_flag: _ => token(prec(0, signed_resource_flag_regex)),
 
     character_escape: _ => /\\[a-z\(\)\[\]${}:]/i,
 
