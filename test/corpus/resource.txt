@@ -222,3 +222,105 @@ endif
               (callable_customshader
                 (callable_prefix)
                 (section_identifier)))))))))
+
+====
+Resource Flags With A Mask
+====
+
+[TextureOverrideA]
+match_bind_flags = 0x20 / 0x28
+match_bind_flags = 0x20/0x28
+match_misc_flags = 0x2	/  0x2
+match_cpu_access_flags = 0x10000
+match_priority = 1
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (masked_flag_value
+            (hex_literal)
+            (hex_literal))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (masked_flag_value
+            (hex_literal)
+            (hex_literal))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (masked_flag_value
+            (hex_literal)
+            (hex_literal))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (masked_flag_value
+            (hex_literal))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant))))))
+
+====
+Signed Resource Flags
+====
+
+[TextureOverrideA]
+match_cpu_access_flags = +write -read
+match_cpu_access_flags = -read
+match_bind_flags = shader_resource -RENDER_TARGET
+match_misc_flags = +shared_nthandle shared
+match_cpu_access_flags = write
+match_cpu_access_flags = write read
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (resource_flag_list
+            (fixed_value)
+            (fixed_value))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (resource_flag_list
+            (fixed_value))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (resource_flag_list
+            (fixed_value)
+            (fixed_value))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (resource_flag_list
+            (fixed_value)
+            (fixed_value))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (resource_flag_list
+            (fixed_value))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (resource_flag_list
+            (fixed_value)
+            (fixed_value)))))))

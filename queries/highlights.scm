@@ -190,6 +190,9 @@
   (marking_actions_option)
 ] @type.enum.variant
 
+(resource_flag_list
+  (fixed_value) @type.enum.variant)
+
 (boolean_value) @constant.builtin.boolean
 
 (null) @constant.builtin
@@ -201,7 +204,11 @@
   (file_key_value)
 ] @string.special.path
 
-(numeric_constant) @constant.numeric
+[
+  (hex_literal)
+  (binary_literal)
+  (numeric_constant)
+] @constant.numeric
 
 (language_constant) @constant.builtin
 

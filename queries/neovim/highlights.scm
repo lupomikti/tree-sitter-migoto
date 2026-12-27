@@ -167,7 +167,6 @@
   "}" @punctuation.special)
 
 ; Constants and Terminals
-; I'd rather this be enum colored like with helix, but no enum capture exists yet
 (_
   fixed_value: (_) @constant)
 
@@ -187,11 +186,13 @@
 
 (blend_factor) @keyword
 
-; same note here about enum highlights
 [
   (frame_analysis_option)
   (marking_actions_option)
 ] @constant
+
+(resource_flag_list
+  (fixed_value) @constant)
 
 (boolean_value) @boolean
 
@@ -205,6 +206,11 @@
 ] @string.special.path
 
 (numeric_constant) @number.float
+
+[
+  (hex_literal)
+  (binary_literal)
+] @number
 
 (language_constant) @constant.builtin
 

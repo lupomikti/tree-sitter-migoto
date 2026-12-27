@@ -1787,6 +1787,55 @@
               "type": "FIELD",
               "name": "key",
               "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "match_(?:bind|cpu_access|misc)_flags",
+                  "flags": "i"
+                },
+                "named": true,
+                "value": "setting_statement_key"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "="
+            },
+            {
+              "type": "FIELD",
+              "name": "value",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_masked_flag_value"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_resource_flag_list"
+                    }
+                  ]
+                },
+                "named": true,
+                "value": "setting_statement_value"
+              }
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_newline"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "key",
+              "content": {
                 "type": "SYMBOL",
                 "name": "_directory_setting_statement_key"
               }
@@ -1863,6 +1912,44 @@
     "_frame_analysis_option_list": {
       "type": "SYMBOL",
       "name": "frame_analysis_option_list"
+    },
+    "_resource_flag_list": {
+      "type": "SYMBOL",
+      "name": "resource_flag_list"
+    },
+    "_masked_flag_value": {
+      "type": "SYMBOL",
+      "name": "masked_flag_value"
+    },
+    "masked_flag_value": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "hex_literal"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "/"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "hex_literal"
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
     },
     "_specific_custom_shader_value": {
       "type": "CHOICE",
@@ -3399,14 +3486,8 @@
                 "name": "_resource_operand"
               },
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "0x[a-f0-9]+",
-                  "flags": "i"
-                },
-                "named": true,
-                "value": "hex_integer"
+                "type": "SYMBOL",
+                "name": "hex_literal"
               },
               {
                 "type": "SYMBOL",
@@ -4628,6 +4709,59 @@
         "type": "SYMBOL",
         "name": "frame_analysis_option"
       }
+    },
+    "resource_flag_list": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "fixed_value"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_signed_resource_flag"
+              },
+              "named": true,
+              "value": "fixed_value"
+            }
+          ]
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_significant_ws"
+              },
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "fixed_value"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_signed_resource_flag"
+                    },
+                    "named": true,
+                    "value": "fixed_value"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     "dump_instruction_value_list": {
       "type": "SEQ",
@@ -7017,6 +7151,16 @@
         "flags": "i"
       }
     },
+    "hex_literal": {
+      "type": "PATTERN",
+      "value": "0x[a-f0-9]+",
+      "flags": "i"
+    },
+    "binary_literal": {
+      "type": "PATTERN",
+      "value": "0b[01]+",
+      "flags": "i"
+    },
     "string": {
       "type": "SEQ",
       "members": [
@@ -7302,6 +7446,17 @@
           "value": "(?xi)(?:\n  SV_(?:ClipDistance|CullDistance|Target)d*|\n  SV_(?:(?:Inner)?Coverage|Depth(?:(?:Less|Greater)Equal)?|DispatchThreadID|DomainLocation|GroupID|GroupIndex|\n  GroupThreadID|GSInstanceID|(?:Inside)?TessFactor|InstanceID|IsFrontFace|OutputControlPointID|Position|PrimitiveID|\n  RenderTargetArrayIndex|SampleIndex|StencilRef|VertexID|ViewportArrayIndex|ShadingRate)\n)"
         }
       ]
+    },
+    "_signed_resource_flag": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 0,
+        "content": {
+          "type": "PATTERN",
+          "value": "(?xi)[-+]?(?:\n  vertex_buffer | index_buffer | constant_buffer | shader_resource | stream_output | render_target |\n  depth_stencil | unordered_access | decoder | video_encoder | write | read |\n  generate_mips | shared | texturecube | drawindirect_args | buffer_allow_raw_views | buffer_structured |\n  resource_clamp | shared_keyedmutex | gdi_compatible | shared_nthandle | restricted_content |\n  restrict_shared_resource | restrict_shared_resource_driver | guarded | tile_pool | tiled | hw_protected\n)"
+        }
+      }
     },
     "character_escape": {
       "type": "PATTERN",

@@ -911,7 +911,7 @@
           "named": true
         },
         {
-          "type": "hex_integer",
+          "type": "hex_literal",
           "named": true
         },
         {
@@ -2319,6 +2319,21 @@
     }
   },
   {
+    "type": "masked_flag_value",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "hex_literal",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "match_expression_field",
     "named": true,
     "fields": {}
@@ -2980,6 +2995,21 @@
     }
   },
   {
+    "type": "resource_flag_list",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "fixed_value",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "resource_identifier",
     "named": true,
     "fields": {},
@@ -3280,11 +3310,19 @@
           "named": true
         },
         {
+          "type": "masked_flag_value",
+          "named": true
+        },
+        {
           "type": "null",
           "named": true
         },
         {
           "type": "path_key_value",
+          "named": true
+        },
+        {
+          "type": "resource_flag_list",
           "named": true
         },
         {
@@ -4298,7 +4336,7 @@
     "named": true
   },
   {
-    "type": "hex_integer",
+    "type": "hex_literal",
     "named": true
   },
   {

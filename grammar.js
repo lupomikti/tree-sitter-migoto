@@ -81,11 +81,19 @@ const hlsl_semantic_regex_d3d10up = new RustRegex(`(?xi)(?:
   RenderTargetArrayIndex|SampleIndex|StencilRef|VertexID|ViewportArrayIndex|ShadingRate)
 )`);
 
+const signed_resource_flag_regex = new RustRegex(`(?xi)[-+]?(?:
+  vertex_buffer | index_buffer | constant_buffer | shader_resource | stream_output | render_target |
+  depth_stencil | unordered_access | decoder | video_encoder | write | read |
+  generate_mips | shared | texturecube | drawindirect_args | buffer_allow_raw_views | buffer_structured |
+  resource_clamp | shared_keyedmutex | gdi_compatible | shared_nthandle | restricted_content |
+  restrict_shared_resource | restrict_shared_resource_driver | guarded | tile_pool | tiled | hw_protected
+)`);
+
 /**
  * Adapted from tree-sitter-lua, this returns a sequence of rules separated by a given delimiter
  *
  * @param {RuleOrLiteral} rule
- * @param {string} separator
+ * @param {RuleOrLiteral} separator
  * @param {boolean} trailing_separator
  * @returns {SeqRule}
  */
@@ -584,7 +592,16 @@ export default grammar({
         field('value', alias($._specific_key_binding_value, $.setting_statement_value)),
         $._newline,
       ),
-      // remaining keys that can take paths/files so a value that would have a conflict btwn fixed_value and free_text is always treated as a path
+      // keys that can take signed flags as part of a list of nodes where each will be aliased as a $.fixed_value
+      // these keys also take a masked flag expression involving hex literals
+      seq(
+        field('key', alias(/match_(?:bind|cpu_access|misc)_flags/i, $.setting_statement_key)),
+        '=',
+        field('value', alias(choice($._masked_flag_value, $._resource_flag_list), $.setting_statement_value)),
+        $._newline,
+      ),
+      // remaining keys that can take paths/files so a value that would have
+      // a conflict between fixed_value and free_text is always treated as a path
       seq(
         field('key', $._directory_setting_statement_key),
         '=',
@@ -607,7 +624,16 @@ export default grammar({
     // Basically, I need (setting_statement_value (_)) and not just (setting_statement_value)
     _hash_value: $ => $.free_text,
 
+    // This is here because field() will happily create a name for each individual option otherwise
     _frame_analysis_option_list: $ => $.frame_analysis_option_list,
+
+    // Same as above comment
+    _resource_flag_list: $ => $.resource_flag_list,
+
+    // Similar to above, but instead of a repeating list it's just the parts of a sequence
+    _masked_flag_value: $ => $.masked_flag_value,
+
+    masked_flag_value: $ => seq($.hex_literal, optional(seq('/', $.hex_literal))),
 
     _specific_custom_shader_value: $ => choice($.null, $._path_value),
 
@@ -911,7 +937,7 @@ export default grammar({
       '=',
       repeat1(choice(
         $._resource_operand,
-        alias(/0x[a-f0-9]+/i, $.hex_integer),
+        $.hex_literal,
         $._static_value,
         field('fixed_value', alias($.fixed_value, $.clear_instruction_key_value)),
       )),
@@ -1159,6 +1185,9 @@ export default grammar({
 
     frame_analysis_option_list: $ => repeat1($.frame_analysis_option),
 
+    resource_flag_list: $ =>
+      list_seq(choice($.fixed_value, alias($._signed_resource_flag, $.fixed_value)), $._significant_ws),
+
     dump_instruction_value_list: $ => seq(
       $._resource_operand,
       repeat1($.frame_analysis_option),
@@ -1384,6 +1413,10 @@ export default grammar({
 
     integer: _ => token(/\d+/i),
 
+    hex_literal: _ => /0x[a-f0-9]+/i,
+
+    binary_literal: _ => /0b[01]+/i,
+
     string: _ => seq(
       '"',
       // deno-lint-ignore no-control-regex
@@ -1446,6 +1479,8 @@ export default grammar({
       hlsl_semantic_regex_d3d9up,
       hlsl_semantic_regex_d3d10up,
     ),
+
+    _signed_resource_flag: $ => token(prec(0, signed_resource_flag_regex)),
 
     character_escape: _ => /\\[a-z\(\)\[\]${}:]/i,
 
