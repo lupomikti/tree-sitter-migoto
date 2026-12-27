@@ -206,7 +206,6 @@
 
 [
   (hex_literal)
-  (binary_literal)
   (numeric_constant)
 ] @number
 

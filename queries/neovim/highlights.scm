@@ -207,10 +207,7 @@
 
 (numeric_constant) @number.float
 
-[
-  (hex_literal)
-  (binary_literal)
-] @number
+(hex_literal) @number
 
 (language_constant) @constant.builtin
 
